@@ -287,7 +287,7 @@ Implementar la lògica de càlcul dels totals econòmics i el format de presenta
 - Els càlculs utilitzen nombres enters en cèntims.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.08 — Implementar la pàgina principal
+### [x] T1.08 — Implementar la pàgina principal
 
 **Descripció:**
 

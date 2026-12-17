@@ -1,5 +1,42 @@
 {% extends "base.html" %}
 
 {% block contingut %}
-<p>Pàgina principal en construcció.</p>
+<section aria-labelledby="titol-resum">
+  <h2 id="titol-resum">Resum econòmic</h2>
+  <div>
+    <p>Total d'ingressos: <strong>{{ total_ingressos }}</strong></p>
+    <p>Total de despeses: <strong>{{ total_despeses }}</strong></p>
+    <p>Saldo: <strong>{{ saldo }}</strong></p>
+  </div>
+</section>
+
+<section aria-labelledby="titol-moviments">
+  <h2 id="titol-moviments">Moviments</h2>
+  {% if moviments %}
+  <table>
+    <thead>
+      <tr>
+        <th>Tipus</th>
+        <th>Concepte</th>
+        <th>Import</th>
+        <th>Categoria</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for moviment in moviments %}
+      <tr>
+        <td>{{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}</td>
+        <td>{{ moviment["concepte"] }}</td>
+        <td>{{ formatar_import_centims(moviment["import_centims"]) }}</td>
+        <td>{{ moviment["categoria_nom"] }}</td>
+        <td>{{ moviment["data"] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No hi ha moviments registrats.</p>
+  {% endif %}
+</section>
 {% endblock %}
