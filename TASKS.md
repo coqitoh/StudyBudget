@@ -41,7 +41,7 @@ Les dades s'han de conservar mitjançant SQLite3 i les funcionalitats han d'esta
 
 ### Tasques d'Execució
 
-### [ ] T1.01 — Crear l'estructura inicial de l'aplicació
+### [x] T1.01 — Crear l'estructura inicial de l'aplicació
 
 **Descripció:**
 
