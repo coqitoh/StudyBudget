@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from collections.abc import Callable, Mapping
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -10,17 +11,108 @@ from src.db import obtenir_categoria_per_id
 
 TIPUS_VALID = {"INGRES", "DESPESA"}
 FORMAT_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+FORMAT_MES = re.compile(r"^\d{4}-\d{2}$")
 FORMAT_IMPORT_NUMERIC = re.compile(r"^-?\d+([.,]\d+)?$")
 MAX_IMPORT = Decimal("999999.99")
 MAX_SQLITE_INT = 2**63 - 1
+MISSATGE_MES_INVALID = "El mes no és vàlid. Utilitza el format YYYY-MM."
+MISSATGE_FILTRE_INVALID = "El filtre seleccionat no és vàlid."
 
 
 class ErrorValidacio(ValueError):
-    """Error de validació de dades de moviment."""
+    """Error de validació de dades."""
 
     def __init__(self, errors: dict[str, str]):
         self.errors = errors
-        super().__init__("Dades de moviment invàlides")
+        super().__init__("Dades invàlides")
+
+
+def _text_opcional(valor: Any) -> str | None:
+    text = "" if valor is None else str(valor).strip()
+    return text or None
+
+
+def _aplicar_validacio(
+    errors: dict[str, str], funcio: Callable[..., Any], *args: Any
+) -> Any:
+    try:
+        return funcio(*args)
+    except ErrorValidacio as exc:
+        errors.update(exc.errors)
+        return None
+
+
+def validar_mes_filtre(valor: Any) -> str | None:
+    """Normalitza un mes opcional en format YYYY-MM."""
+    text = _text_opcional(valor)
+    if text is None:
+        return None
+    if not FORMAT_MES.fullmatch(text):
+        raise ErrorValidacio({"mes": MISSATGE_MES_INVALID})
+    any_del_mes, numero_mes = (int(part) for part in text.split("-"))
+    if (
+        any_del_mes < 1
+        or any_del_mes > 9999
+        or numero_mes < 1
+        or numero_mes > 12
+    ):
+        raise ErrorValidacio({"mes": MISSATGE_MES_INVALID})
+    return text
+
+
+def validar_tipus_filtre(valor: Any) -> str | None:
+    """Normalitza un tipus opcional de moviment."""
+    text = _text_opcional(valor)
+    if text is None:
+        return None
+    if text not in TIPUS_VALID:
+        raise ErrorValidacio({"tipus": MISSATGE_FILTRE_INVALID})
+    return text
+
+
+def validar_categoria_filtre(
+    valor: Any,
+    tipus: str | None = None,
+    connexio: sqlite3.Connection | None = None,
+) -> int | None:
+    """Normalitza una categoria opcional existent i compatible amb el tipus."""
+    text = _text_opcional(valor)
+    if text is None:
+        return None
+    if not re.fullmatch(r"\d+", text):
+        raise ErrorValidacio({"categoria_id": MISSATGE_FILTRE_INVALID})
+    try:
+        categoria_id = int(text)
+    except ValueError:
+        raise ErrorValidacio({"categoria_id": MISSATGE_FILTRE_INVALID}) from None
+    if categoria_id < 1 or categoria_id > MAX_SQLITE_INT:
+        raise ErrorValidacio({"categoria_id": MISSATGE_FILTRE_INVALID})
+
+    categoria = obtenir_categoria_per_id(categoria_id, connexio)
+    if categoria is None or (tipus is not None and categoria["tipus"] != tipus):
+        raise ErrorValidacio({"categoria_id": MISSATGE_FILTRE_INVALID})
+    return categoria_id
+
+
+def validar_filtres(
+    filtres: Mapping[str, Any], connexio: sqlite3.Connection | None = None
+) -> dict[str, Any]:
+    """Valida i normalitza els filtres opcionals de moviments."""
+    errors: dict[str, str] = {}
+    mes = _aplicar_validacio(errors, validar_mes_filtre, filtres.get("mes"))
+    tipus = _aplicar_validacio(errors, validar_tipus_filtre, filtres.get("tipus"))
+    categoria_id = _aplicar_validacio(
+        errors,
+        validar_categoria_filtre,
+        filtres.get("categoria_id"),
+        tipus,
+        connexio,
+    )
+
+    if errors:
+        raise ErrorValidacio(errors)
+
+    return {"mes": mes, "tipus": tipus, "categoria_id": categoria_id}
 
 
 def validar_moviment(dades: dict[str, Any], connexio: sqlite3.Connection | None = None) -> dict[str, Any]:

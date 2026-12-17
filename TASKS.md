@@ -650,7 +650,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 **Commit proposat:** `feat: T2.01 ampliacio de la base de dades`
 
-### [ ] T2.02 — Validacio dels filtres
+### [x] T2.02 — Validacio dels filtres
 
 **Dependències:**
 
