@@ -157,3 +157,13 @@ L'agent no ha de realitzar commits ni pushes automàticament. Aquestes operacion
 - No considerar una funcionalitat completada si incompleix els criteris d'acceptació.
 - Garantir que l'aplicació es pot executar dins del Dev Container.
 - Prioritzar la llegibilitat, la mantenibilitat, la robustesa i la qualitat del resultat final.
+
+### Restriccions específiques de l'increment 2
+
+- Garantir la compatibilitat amb les funcionalitats implementades durant l'increment 1.
+- Ampliar l'estructura de la base de dades sense eliminar ni modificar les dades existents.
+- Executar totes les proves de regressió de l'increment 1 després de cada tasca.
+- Utilitzar HTML5, CSS3 i JavaScript Vanilla per representar els gràfics, sense incorporar biblioteques externes.
+- Utilitzar el mòdul csv de la biblioteca estàndard de Python per generar els fitxers CSV.
+- Mantenir la coherència visual amb la interfície desenvolupada durant l'increment 1.
+- No incorporar funcionalitats que no estiguin definides a SPECIFICATIONS.md.
