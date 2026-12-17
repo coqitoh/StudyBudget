@@ -28,6 +28,49 @@
 
 <section class="targeta" aria-labelledby="titol-moviments">
   <h2 id="titol-moviments">Moviments</h2>
+
+  <form class="formulari formulari-filtres" method="get" action="{{ url_for('pagina_principal') }}">
+    <div class="camp">
+      <label for="filtre-mes">Mes</label>
+      <select id="filtre-mes" name="mes" {% if errors.get('mes') %}aria-describedby="error-mes" aria-invalid="true"{% endif %}>
+        <option value="" {% if not filtres.get('mes') %}selected{% endif %}>Sense filtre</option>
+        {% for mes in mesos %}
+        <option value="{{ mes }}" {% if filtres.get('mes') == mes %}selected{% endif %}>{{ mes }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('mes') %}<p id="error-mes" class="error-camp" role="alert">{{ errors['mes'] }}</p>{% endif %}
+    </div>
+
+    <div class="camp">
+      <label for="filtre-tipus">Tipus</label>
+      <select id="filtre-tipus" name="tipus" {% if errors.get('tipus') %}aria-describedby="error-tipus-filtre" aria-invalid="true"{% endif %}>
+        <option value="" {% if not filtres.get('tipus') %}selected{% endif %}>Sense filtre</option>
+        <option value="DESPESA" {% if filtres.get('tipus') == 'DESPESA' %}selected{% endif %}>Despesa</option>
+        <option value="INGRES" {% if filtres.get('tipus') == 'INGRES' %}selected{% endif %}>Ingrés</option>
+        {% if filtres.get('tipus') and filtres.get('tipus') not in ['DESPESA', 'INGRES'] %}
+        <option value="{{ filtres.get('tipus') }}" selected>{{ filtres.get('tipus') }}</option>
+        {% endif %}
+      </select>
+      {% if errors.get('tipus') %}<p id="error-tipus-filtre" class="error-camp" role="alert">{{ errors['tipus'] }}</p>{% endif %}
+    </div>
+
+    <div class="camp">
+      <label for="filtre-categoria">Categoria</label>
+      <select id="filtre-categoria" name="categoria_id" {% if errors.get('categoria_id') %}aria-describedby="error-categoria-filtre" aria-invalid="true"{% endif %}>
+        <option value="" {% if not filtres.get('categoria_id') %}selected{% endif %}>Sense filtre</option>
+        {% for categoria in categories %}
+        <option value="{{ categoria['id'] }}" {% if filtres.get('categoria_id') == categoria['id']|string %}selected{% endif %}>{{ categoria["nom"] }}</option>
+        {% endfor %}
+      </select>
+      {% if errors.get('categoria_id') %}<p id="error-categoria-filtre" class="error-camp" role="alert">{{ errors['categoria_id'] }}</p>{% endif %}
+    </div>
+
+    <div class="formulari-accions">
+      <button class="boto" type="submit">Filtrar</button>
+      <a class="boto-secundari" href="{{ url_for('pagina_principal') }}">Restablir</a>
+    </div>
+  </form>
+
   {% if moviments %}
   <div class="taula-container">
     <table>
@@ -60,6 +103,8 @@
       </tbody>
     </table>
   </div>
+  {% elif filtres.get('mes') or filtres.get('tipus') or filtres.get('categoria_id') %}
+  <p class="buit">No hi ha moviments que coincideixin amb els filtres.</p>
   {% else %}
   <p class="buit">No hi ha moviments registrats.</p>
   {% endif %}

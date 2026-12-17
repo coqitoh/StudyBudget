@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from flask import Flask, abort, redirect, render_template, request, url_for
 
 from src.db import init_app as init_db_app, obtenir_connexio
@@ -11,7 +13,7 @@ from src.moviments import (
     obtenir_moviment_per_id,
 )
 from src.resum import calcular_resum, formatar_import_centims
-from src.validacio import ErrorValidacio
+from src.validacio import ErrorValidacio, validar_filtres
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -26,21 +28,68 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     init_db_app(app)
 
+    def _render_pagina_principal(
+        connexio,
+        filtres_enviats: dict[str, str],
+        filtres: dict[str, Any] | None = None,
+        errors: dict[str, str] | None = None,
+        status: int = 200,
+    ):
+        categories_per_tipus = _obtenir_categories_per_tipus(connexio)
+        categories = categories_per_tipus["DESPESA"] + categories_per_tipus["INGRES"]
+        categoria_enviada = filtres_enviats.get("categoria_id", "")
+        if categoria_enviada and categoria_enviada not in {
+            str(categoria["id"]) for categoria in categories
+        }:
+            categories.append({"id": categoria_enviada, "nom": categoria_enviada, "tipus": ""})
+        mesos = sorted({moviment["data"][:7] for moviment in llistar_moviments(connexio)})
+        mes_enviat = filtres_enviats.get("mes", "")
+        if mes_enviat and mes_enviat not in mesos:
+            mesos.append(mes_enviat)
+            mesos.sort()
+        resum = calcular_resum(connexio)
+        return (
+            render_template(
+                "index.html",
+                moviments=llistar_moviments(connexio, filtres),
+                categories=categories,
+                categories_per_tipus=categories_per_tipus,
+                mesos=mesos,
+                filtres=filtres_enviats,
+                errors=errors or {},
+                total_ingressos=formatar_import_centims(resum["total_ingressos_centims"]),
+                total_despeses=formatar_import_centims(resum["total_despeses_centims"]),
+                saldo=formatar_import_centims(resum["saldo_centims"]),
+                formatar_import_centims=formatar_import_centims,
+                missatge_confirmacio=request.args.get("missatge"),
+            ),
+            status,
+        )
+
     @app.get("/")
     def pagina_principal():
         connexio = obtenir_connexio()
-        moviments = llistar_moviments(connexio)
-        resum = calcular_resum(connexio)
-        missatge_confirmacio = request.args.get("missatge")
-        return render_template(
-            "index.html",
-            moviments=moviments,
-            total_ingressos=formatar_import_centims(resum["total_ingressos_centims"]),
-            total_despeses=formatar_import_centims(resum["total_despeses_centims"]),
-            saldo=formatar_import_centims(resum["saldo_centims"]),
-            formatar_import_centims=formatar_import_centims,
-            missatge_confirmacio=missatge_confirmacio,
-        )
+        filtres_enviats = {
+            "mes": request.args.get("mes", ""),
+            "tipus": request.args.get("tipus", ""),
+            "categoria_id": request.args.get("categoria_id", ""),
+        }
+        try:
+            filtres = validar_filtres(filtres_enviats, connexio)
+        except ErrorValidacio as exc:
+            return _render_pagina_principal(
+                connexio, filtres_enviats, errors=exc.errors, status=400
+            )
+
+        categoria_seleccionada = ""
+        if filtres["categoria_id"] is not None:
+            categoria_seleccionada = str(filtres["categoria_id"])
+        filtres_enviats = {
+            "mes": filtres["mes"] or "",
+            "tipus": filtres["tipus"] or "",
+            "categoria_id": categoria_seleccionada,
+        }
+        return _render_pagina_principal(connexio, filtres_enviats, filtres)
 
     def _obtenir_categories_per_tipus(connexio):
         files = connexio.execute(

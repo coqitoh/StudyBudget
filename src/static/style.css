@@ -301,6 +301,12 @@ tbody tr:nth-child(even) {
   gap: 1rem;
 }
 
+.formulari-filtres {
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #d9e3e1;
+}
+
 .camp {
   display: flex;
   flex-direction: column;

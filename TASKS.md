@@ -692,7 +692,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Els filtres individuals i combinats retornen exactament la intersecció esperada, sense modificar dades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.04 — Interficie de filtratge
+### [x] T2.04 — Interficie de filtratge
 
 **Dependències:**
 
