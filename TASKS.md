@@ -484,7 +484,7 @@ Permetre eliminar moviments econòmics després d'una confirmació explícita de
 - El resum econòmic s'actualitza correctament.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.13 — Millorar el disseny i l'accessibilitat
+### [x] T1.13 — Millorar el disseny i l'accessibilitat
 
 **Descripció:**
 

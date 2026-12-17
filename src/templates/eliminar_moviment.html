@@ -3,18 +3,20 @@
 {% block titol %}Eliminar moviment - StudyBudget{% endblock %}
 
 {% block contingut %}
-<section aria-labelledby="titol-eliminar-moviment">
+<section class="targeta" aria-labelledby="titol-eliminar-moviment">
   <h2 id="titol-eliminar-moviment">Eliminar moviment</h2>
-  <p>Vols eliminar el moviment {{ moviment["id"] }}?</p>
-  <p>
-    {{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}:
-    {{ moviment["concepte"] }} — {{ moviment["categoria_nom"] }} —
-    {{ moviment["data"] }}
-  </p>
+  <div class="confirmacio-moviment">
+    <p>Vols eliminar el moviment {{ moviment["id"] }}?</p>
+    <p>
+      {{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}:
+      {{ moviment["concepte"] }} — {{ moviment["categoria_nom"] }} —
+      {{ moviment["data"] }}
+    </p>
+  </div>
 
-  <form method="post" action="{{ url_for('eliminar_moviment_ruta', moviment_id=moviment['id']) }}">
-    <button type="submit">Confirmar eliminació</button>
-    <a href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
+  <form class="formulari-accions" method="post" action="{{ url_for('eliminar_moviment_ruta', moviment_id=moviment['id']) }}">
+    <button class="boto boto-perill" type="submit">Confirmar eliminació</button>
+    <a class="boto-secundari" href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
   </form>
 </section>
 {% endblock %}

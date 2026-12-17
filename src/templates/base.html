@@ -4,12 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block titol %}StudyBudget{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
-    <header>
+    <a class="enllac-curt" href="#contingut-principal">Vés al contingut principal</a>
+    <header class="capcalera">
       <h1>StudyBudget</h1>
+      <p>Gestió econòmica personal per a estudiants</p>
     </header>
-    <main>
+    <main id="contingut-principal" class="contingut">
       {% block contingut %}{% endblock %}
     </main>
   </body>

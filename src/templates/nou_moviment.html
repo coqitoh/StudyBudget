@@ -3,52 +3,52 @@
 {% block titol %}Nou moviment - StudyBudget{% endblock %}
 
 {% block contingut %}
-<section aria-labelledby="titol-nou-moviment">
+<section class="targeta" aria-labelledby="titol-nou-moviment">
   <h2 id="titol-nou-moviment">Nou moviment</h2>
 
-  <form method="post" action="{{ url_for('formulari_nou_moviment') }}" novalidate>
-    <div>
+  <form class="formulari" method="post" action="{{ url_for('formulari_nou_moviment') }}" novalidate>
+    <div class="camp">
       <label for="tipus">Tipus</label>
-      <select id="tipus" name="tipus" required>
+      <select id="tipus" name="tipus" required {% if errors.get("tipus") %}aria-describedby="error-tipus" aria-invalid="true"{% endif %}>
         <option value="DESPESA" {% if tipus_seleccionat == "DESPESA" %}selected{% endif %}>Despesa</option>
         <option value="INGRES" {% if tipus_seleccionat == "INGRES" %}selected{% endif %}>Ingrés</option>
       </select>
-      {% if errors.get("tipus") %}<p role="alert">{{ errors["tipus"] }}</p>{% endif %}
+      {% if errors.get("tipus") %}<p id="error-tipus" class="error-camp" role="alert">{{ errors["tipus"] }}</p>{% endif %}
     </div>
 
-    <div>
+    <div class="camp">
       <label for="concepte">Concepte</label>
-      <input id="concepte" name="concepte" type="text" maxlength="100" required value="{{ valors.get('concepte', '') }}">
-      {% if errors.get("concepte") %}<p role="alert">{{ errors["concepte"] }}</p>{% endif %}
+      <input id="concepte" name="concepte" type="text" maxlength="100" required {% if errors.get("concepte") %}aria-describedby="error-concepte" aria-invalid="true"{% endif %} value="{{ valors.get('concepte', '') }}">
+      {% if errors.get("concepte") %}<p id="error-concepte" class="error-camp" role="alert">{{ errors["concepte"] }}</p>{% endif %}
     </div>
 
-    <div>
+    <div class="camp">
       <label for="import">Import (€)</label>
-      <input id="import" name="import" type="text" inputmode="decimal" required value="{{ valors.get('import', '') }}">
-      {% if errors.get("import") %}<p role="alert">{{ errors["import"] }}</p>{% endif %}
+      <input id="import" name="import" type="text" inputmode="decimal" required {% if errors.get("import") %}aria-describedby="error-import" aria-invalid="true"{% endif %} value="{{ valors.get('import', '') }}">
+      {% if errors.get("import") %}<p id="error-import" class="error-camp" role="alert">{{ errors["import"] }}</p>{% endif %}
     </div>
 
-    <div>
+    <div class="camp">
       <label for="categoria_id">Categoria</label>
-      <select id="categoria_id" name="categoria_id" required>
+      <select id="categoria_id" name="categoria_id" required {% if errors.get("categoria_id") %}aria-describedby="error-categoria" aria-invalid="true"{% endif %}>
         {% for categoria in categories %}
         <option value="{{ categoria['id'] }}" {% if valors.get('categoria_id', '') == categoria['id']|string %}selected{% endif %}>
           {{ categoria["nom"] }}
         </option>
         {% endfor %}
       </select>
-      {% if errors.get("categoria_id") %}<p role="alert">{{ errors["categoria_id"] }}</p>{% endif %}
+      {% if errors.get("categoria_id") %}<p id="error-categoria" class="error-camp" role="alert">{{ errors["categoria_id"] }}</p>{% endif %}
     </div>
 
-    <div>
+    <div class="camp">
       <label for="data">Data</label>
-      <input id="data" name="data" type="date" required value="{{ valors.get('data', '') }}">
-      {% if errors.get("data") %}<p role="alert">{{ errors["data"] }}</p>{% endif %}
+      <input id="data" name="data" type="date" required {% if errors.get("data") %}aria-describedby="error-data" aria-invalid="true"{% endif %} value="{{ valors.get('data', '') }}">
+      {% if errors.get("data") %}<p id="error-data" class="error-camp" role="alert">{{ errors["data"] }}</p>{% endif %}
     </div>
 
-    <div>
-      <button type="submit">Desar</button>
-      <a href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
+    <div class="formulari-accions">
+      <button class="boto" type="submit">Desar</button>
+      <a class="boto-secundari" href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
     </div>
   </form>
 </section>

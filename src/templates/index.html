@@ -2,51 +2,66 @@
 
 {% block contingut %}
 {% if missatge_confirmacio %}
-<p role="status">{{ missatge_confirmacio }}</p>
+<p class="confirmacio" role="status">{{ missatge_confirmacio }}</p>
 {% endif %}
 
-<section aria-labelledby="titol-resum">
-  <h2 id="titol-resum">Resum econòmic</h2>
-  <div>
-    <p>Total d'ingressos: <strong>{{ total_ingressos }}</strong></p>
-    <p>Total de despeses: <strong>{{ total_despeses }}</strong></p>
-    <p>Saldo: <strong>{{ saldo }}</strong></p>
+<section class="targeta" aria-labelledby="titol-resum">
+  <div class="capcalera-seccio">
+    <h2 id="titol-resum">Resum econòmic</h2>
+    <a class="boto" href="{{ url_for('formulari_nou_moviment') }}">Nou moviment</a>
   </div>
-  <p><a href="{{ url_for('formulari_nou_moviment') }}">Nou moviment</a></p>
+  <div class="resum-targetes">
+    <div class="indicador indicador--ingressos">
+      <span>Total d'ingressos</span>
+      <strong>{{ total_ingressos }}</strong>
+    </div>
+    <div class="indicador indicador--despeses">
+      <span>Total de despeses</span>
+      <strong>{{ total_despeses }}</strong>
+    </div>
+    <div class="indicador indicador--saldo">
+      <span>Saldo</span>
+      <strong>{{ saldo }}</strong>
+    </div>
+  </div>
 </section>
 
-<section aria-labelledby="titol-moviments">
+<section class="targeta" aria-labelledby="titol-moviments">
   <h2 id="titol-moviments">Moviments</h2>
   {% if moviments %}
-  <table>
-    <thead>
-      <tr>
-        <th>Tipus</th>
-        <th>Concepte</th>
-        <th>Import</th>
-        <th>Categoria</th>
-        <th>Data</th>
-        <th>Accions</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for moviment in moviments %}
-      <tr>
-        <td>{{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}</td>
-        <td>{{ moviment["concepte"] }}</td>
-        <td>{{ formatar_import_centims(moviment["import_centims"]) }}</td>
-        <td>{{ moviment["categoria_nom"] }}</td>
-        <td>{{ moviment["data"] }}</td>
-        <td>
-          <a href="{{ url_for('formulari_editar_moviment', moviment_id=moviment['id']) }}">Editar</a>
-          <a href="{{ url_for('confirmar_eliminacio_moviment', moviment_id=moviment['id']) }}">Eliminar</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="taula-container">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Tipus</th>
+          <th scope="col">Concepte</th>
+          <th scope="col">Import</th>
+          <th scope="col">Categoria</th>
+          <th scope="col">Data</th>
+          <th scope="col">Accions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for moviment in moviments %}
+        <tr>
+          <td class="tipus tipus--{{ 'ingres' if moviment['tipus'] == 'INGRES' else 'despesa' }}">{{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}</td>
+          <td>{{ moviment["concepte"] }}</td>
+          <td class="import">{{ formatar_import_centims(moviment["import_centims"]) }}</td>
+          <td>{{ moviment["categoria_nom"] }}</td>
+          <td>{{ moviment["data"] }}</td>
+          <td>
+            <div class="accions">
+              <a class="boto-secundari" href="{{ url_for('formulari_editar_moviment', moviment_id=moviment['id']) }}" aria-label="Editar moviment {{ moviment['id'] }}">Editar</a>
+              <a class="boto-secundari" href="{{ url_for('confirmar_eliminacio_moviment', moviment_id=moviment['id']) }}" aria-label="Eliminar moviment {{ moviment['id'] }}">Eliminar</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
   {% else %}
-  <p>No hi ha moviments registrats.</p>
+  <p class="buit">No hi ha moviments registrats.</p>
   {% endif %}
 </section>
 {% endblock %}
