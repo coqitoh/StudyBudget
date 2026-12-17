@@ -5,6 +5,19 @@ from pathlib import Path
 
 from flask import Flask, current_app, g
 
+CATEGORIES_PREDEFINIDES = [
+    ("Menjar", "DESPESA"),
+    ("Transport", "DESPESA"),
+    ("Estudis", "DESPESA"),
+    ("Oci", "DESPESA"),
+    ("Habitatge", "DESPESA"),
+    ("Altres despeses", "DESPESA"),
+    ("Sou", "INGRES"),
+    ("Beca", "INGRES"),
+    ("Ajuda familiar", "INGRES"),
+    ("Altres ingressos", "INGRES"),
+]
+
 
 def obtenir_connexio() -> sqlite3.Connection:
     """Obté una connexió SQLite per a la petició actual."""
@@ -48,6 +61,53 @@ def inicialitzar_base_de_dades(connexio: sqlite3.Connection | None = None) -> No
         """
     )
     connexio_local.commit()
+    inicialitzar_categories(connexio_local)
+
+
+def inicialitzar_categories(connexio: sqlite3.Connection | None = None) -> None:
+    """Crea les categories predefinides que encara no existeixen."""
+    connexio_local = connexio or obtenir_connexio()
+    connexio_local.executemany(
+        """
+        INSERT OR IGNORE INTO Categoria (nom, tipus)
+        VALUES (?, ?)
+        """,
+        CATEGORIES_PREDEFINIDES,
+    )
+    connexio_local.commit()
+
+
+def llistar_categories_per_tipus(
+    tipus: str, connexio: sqlite3.Connection | None = None
+) -> list[sqlite3.Row]:
+    """Retorna les categories d'un tipus ordenades per identificador."""
+    connexio_local = connexio or obtenir_connexio()
+    cursor = connexio_local.execute(
+        """
+        SELECT id, nom, tipus
+        FROM Categoria
+        WHERE tipus = ?
+        ORDER BY id
+        """,
+        (tipus,),
+    )
+    return list(cursor.fetchall())
+
+
+def obtenir_categoria_per_id(
+    categoria_id: int, connexio: sqlite3.Connection | None = None
+) -> sqlite3.Row | None:
+    """Retorna una categoria pel seu identificador, o None si no existeix."""
+    connexio_local = connexio or obtenir_connexio()
+    cursor = connexio_local.execute(
+        """
+        SELECT id, nom, tipus
+        FROM Categoria
+        WHERE id = ?
+        """,
+        (categoria_id,),
+    )
+    return cursor.fetchone()
 
 
 def init_app(app: Flask) -> None:

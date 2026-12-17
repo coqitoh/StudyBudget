@@ -111,7 +111,7 @@ Implementar la connexió i la inicialització de la base de dades segons el diag
 - Les proves utilitzen bases de dades temporals.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.03 — Inicialitzar les categories predefinides
+### [x] T1.03 — Inicialitzar les categories predefinides
 
 **Descripció:**
 

@@ -125,15 +125,20 @@ def test_inicialitzacio_no_elimina_dades_existents(tmp_path: Path):
         connexio = obtenir_connexio()
         connexio.execute(
             "INSERT INTO Categoria (nom, tipus) VALUES (?, ?)",
-            ("Menjar", "DESPESA"),
+            ("Categoria prova", "DESPESA"),
         )
         connexio.commit()
         inicialitzar_base_de_dades(connexio)
-        files = connexio.execute("SELECT nom, tipus FROM Categoria").fetchall()
+        files = connexio.execute(
+            "SELECT nom, tipus FROM Categoria WHERE nom = ?",
+            ("Categoria prova",),
+        ).fetchall()
+        total = connexio.execute("SELECT COUNT(*) AS total FROM Categoria").fetchone()["total"]
 
     assert len(files) == 1
-    assert files[0]["nom"] == "Menjar"
+    assert files[0]["nom"] == "Categoria prova"
     assert files[0]["tipus"] == "DESPESA"
+    assert total == 11
 
 
 def test_aillament_entre_bases_de_dades_temporals(tmp_path: Path):
@@ -146,18 +151,22 @@ def test_aillament_entre_bases_de_dades_temporals(tmp_path: Path):
         connexio1 = obtenir_connexio()
         connexio1.execute(
             "INSERT INTO Categoria (nom, tipus) VALUES (?, ?)",
-            ("Sou", "INGRES"),
+            ("Categoria prova", "INGRES"),
         )
         connexio1.commit()
 
     with app2.app_context():
         connexio2 = obtenir_connexio()
-        recompte = connexio2.execute("SELECT COUNT(*) AS total FROM Categoria").fetchone()
+        recompte = connexio2.execute(
+            "SELECT COUNT(*) AS total FROM Categoria WHERE nom = ?",
+            ("Categoria prova",),
+        ).fetchone()
 
     assert recompte["total"] == 0
 
     with _obrir_connexio(ruta_bd_1) as connexio_real_1:
         total_1 = connexio_real_1.execute(
-            "SELECT COUNT(*) AS total FROM Categoria"
+            "SELECT COUNT(*) AS total FROM Categoria WHERE nom = ?",
+            ("Categoria prova",),
         ).fetchone()["total"]
     assert total_1 == 1
