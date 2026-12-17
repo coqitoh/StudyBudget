@@ -714,7 +714,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Proves HTTP dels filtres i totals globals; controls i restabliment verificats al navegador quan calgui.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.05 — Calcul del resum mensual
+### [x] T2.05 — Calcul del resum mensual
 
 **Dependències:**
 
