@@ -182,7 +182,7 @@ Implementar la lògica de validació i normalització de les dades dels moviment
 - No s'utilitzen nombres de coma flotant per als imports.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.05 — Implementar la persistència de nous moviments
+### [x] T1.05 — Implementar la persistència de nous moviments
 
 **Descripció:**
 
