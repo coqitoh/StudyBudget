@@ -363,7 +363,7 @@ Crear el formulari web que permet introduir les dades d'un nou moviment econòmi
 - Cancel·lar el formulari no modifica la base de dades.
 - Les proves automatitzades i les comprovacions manuals són satisfactòries.
 
-### [ ] T1.10 — Integrar el registre de moviments
+### [x] T1.10 — Integrar el registre de moviments
 
 **Descripció:**
 

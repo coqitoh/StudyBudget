@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 
 {% block contingut %}
+{% if missatge_confirmacio %}
+<p role="status">{{ missatge_confirmacio }}</p>
+{% endif %}
+
 <section aria-labelledby="titol-resum">
   <h2 id="titol-resum">Resum econòmic</h2>
   <div>
