@@ -403,7 +403,7 @@ Connectar el formulari de registre amb la validació, la persistència i l'actua
 - El comportament coincideix amb el diagrama de seqüència.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.11 — Implementar l'edició de moviments
+### [x] T1.11 — Implementar l'edició de moviments
 
 **Descripció:**
 

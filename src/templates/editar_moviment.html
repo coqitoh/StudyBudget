@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block titol %}Editar moviment - StudyBudget{% endblock %}
+
+{% block contingut %}
+<section aria-labelledby="titol-editar-moviment">
+  <h2 id="titol-editar-moviment">Editar moviment</h2>
+
+  <form method="post" action="{{ url_for('modificar_moviment', moviment_id=moviment['id']) }}" novalidate>
+    <div>
+      <label for="tipus">Tipus</label>
+      <select id="tipus" name="tipus" required>
+        <option value="DESPESA" {% if tipus_seleccionat == "DESPESA" %}selected{% endif %}>Despesa</option>
+        <option value="INGRES" {% if tipus_seleccionat == "INGRES" %}selected{% endif %}>Ingrés</option>
+      </select>
+      {% if errors.get("tipus") %}<p role="alert">{{ errors["tipus"] }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label for="concepte">Concepte</label>
+      <input id="concepte" name="concepte" type="text" maxlength="100" required value="{{ valors.get('concepte', '') }}">
+      {% if errors.get("concepte") %}<p role="alert">{{ errors["concepte"] }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label for="import">Import (€)</label>
+      <input id="import" name="import" type="text" inputmode="decimal" required value="{{ valors.get('import', '') }}">
+      {% if errors.get("import") %}<p role="alert">{{ errors["import"] }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label for="categoria_id">Categoria</label>
+      <select id="categoria_id" name="categoria_id" required>
+        {% for categoria in categories %}
+        <option value="{{ categoria['id'] }}" {% if valors.get('categoria_id', '') == categoria['id']|string %}selected{% endif %}>
+          {{ categoria["nom"] }}
+        </option>
+        {% endfor %}
+      </select>
+      {% if errors.get("categoria_id") %}<p role="alert">{{ errors["categoria_id"] }}</p>{% endif %}
+    </div>
+
+    <div>
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" required value="{{ valors.get('data', '') }}">
+      {% if errors.get("data") %}<p role="alert">{{ errors["data"] }}</p>{% endif %}
+    </div>
+
+    <div>
+      <button type="submit">Desar</button>
+      <a href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function () {
+    const categoriesPerTipus = {{ categories_per_tipus | tojson }};
+    const tipusSelect = document.getElementById("tipus");
+    const categoriaSelect = document.getElementById("categoria_id");
+    if (!tipusSelect || !categoriaSelect) return;
+
+    function actualitzaCategories() {
+      const tipus = tipusSelect.value;
+      const categories = categoriesPerTipus[tipus] || [];
+      const valorActual = categoriaSelect.value;
+      categoriaSelect.innerHTML = "";
+      categories.forEach(function (categoria) {
+        const option = document.createElement("option");
+        option.value = String(categoria.id);
+        option.textContent = categoria.nom;
+        if (String(categoria.id) === valorActual) {
+          option.selected = true;
+        }
+        categoriaSelect.appendChild(option);
+      });
+    }
+
+    tipusSelect.addEventListener("change", actualitzaCategories);
+  })();
+</script>
+{% endblock %}

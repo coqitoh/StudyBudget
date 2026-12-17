@@ -70,3 +70,30 @@ def obtenir_moviment_per_id(
         (moviment_id,),
     )
     return cursor.fetchone()
+
+
+def actualitzar_moviment(
+    moviment_id: int, dades: dict[str, Any], connexio: sqlite3.Connection | None = None
+) -> bool:
+    """Valida i actualitza un moviment existent. Retorna False si no existeix."""
+    connexio_local = connexio or obtenir_connexio()
+    if obtenir_moviment_per_id(moviment_id, connexio_local) is None:
+        return False
+
+    moviment_valid = validar_moviment(dades, connexio_local)
+    connexio_local.execute(
+        """
+        UPDATE Moviment
+        SET concepte = ?, import_centims = ?, data = ?, categoria_id = ?
+        WHERE id = ?
+        """,
+        (
+            moviment_valid["concepte"],
+            moviment_valid["import_centims"],
+            moviment_valid["data"],
+            moviment_valid["categoria_id"],
+            moviment_id,
+        ),
+    )
+    connexio_local.commit()
+    return True

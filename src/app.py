@@ -1,9 +1,14 @@
 from __future__ import annotations
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 
 from src.db import init_app as init_db_app, obtenir_connexio
-from src.moviments import crear_moviment, llistar_moviments
+from src.moviments import (
+    actualitzar_moviment,
+    crear_moviment,
+    llistar_moviments,
+    obtenir_moviment_per_id,
+)
 from src.resum import calcular_resum, formatar_import_centims
 from src.validacio import ErrorValidacio
 
@@ -48,10 +53,12 @@ def create_app(test_config: dict | None = None) -> Flask:
             "INGRES": [c for c in categories if c["tipus"] == "INGRES"],
         }
 
-    def _render_formulari_nou_moviment(
+    def _render_formulari_moviment(
+        plantilla: str,
         valors: dict[str, str],
         errors: dict[str, str],
         status: int = 200,
+        **context: object,
     ):
         connexio = obtenir_connexio()
         categories_per_tipus = _obtenir_categories_per_tipus(connexio)
@@ -60,19 +67,31 @@ def create_app(test_config: dict | None = None) -> Flask:
             tipus_seleccionat = "DESPESA"
         return (
             render_template(
-                "nou_moviment.html",
+                plantilla,
                 categories=categories_per_tipus[tipus_seleccionat],
                 categories_per_tipus=categories_per_tipus,
                 tipus_seleccionat=tipus_seleccionat,
                 valors=valors,
                 errors=errors,
+                **context,
             ),
             status,
         )
 
+    def _valors_formulari(moviment=None) -> dict[str, str]:
+        if moviment is None:
+            return {}
+        return {
+            "tipus": moviment["tipus"],
+            "concepte": moviment["concepte"],
+            "import": formatar_import_centims(moviment["import_centims"]).replace(" €", "").replace(",", "."),
+            "categoria_id": str(moviment["categoria_id"]),
+            "data": moviment["data"],
+        }
+
     @app.get("/moviments/nou")
     def formulari_nou_moviment():
-        return _render_formulari_nou_moviment({}, {})
+        return _render_formulari_moviment("nou_moviment.html", {}, {})
 
     @app.post("/moviments/nou")
     def registrar_moviment():
@@ -87,8 +106,51 @@ def create_app(test_config: dict | None = None) -> Flask:
         try:
             crear_moviment(valors, connexio)
         except ErrorValidacio as exc:
-            return _render_formulari_nou_moviment(valors, exc.errors, 400)
+            return _render_formulari_moviment("nou_moviment.html", valors, exc.errors, 400)
 
-        return redirect(url_for("pagina_principal", missatge="Moviment registrat correctament."), code=303)
+        return redirect(
+            url_for("pagina_principal", missatge="Moviment registrat correctament."), code=303
+        )
+
+    @app.get("/moviments/<int:moviment_id>/editar")
+    def formulari_editar_moviment(moviment_id: int):
+        moviment = obtenir_moviment_per_id(moviment_id, obtenir_connexio())
+        if moviment is None:
+            abort(404)
+        return _render_formulari_moviment(
+            "editar_moviment.html",
+            _valors_formulari(moviment),
+            {},
+            moviment=moviment,
+        )
+
+    @app.post("/moviments/<int:moviment_id>/editar")
+    def modificar_moviment(moviment_id: int):
+        connexio = obtenir_connexio()
+        moviment = obtenir_moviment_per_id(moviment_id, connexio)
+        if moviment is None:
+            abort(404)
+
+        valors = {
+            "tipus": request.form.get("tipus", "").strip(),
+            "concepte": request.form.get("concepte", ""),
+            "import": request.form.get("import", ""),
+            "categoria_id": request.form.get("categoria_id", "").strip(),
+            "data": request.form.get("data", "").strip(),
+        }
+        try:
+            actualitzar_moviment(moviment_id, valors, connexio)
+        except ErrorValidacio as exc:
+            return _render_formulari_moviment(
+                "editar_moviment.html",
+                valors,
+                exc.errors,
+                400,
+                moviment=moviment,
+            )
+
+        return redirect(
+            url_for("pagina_principal", missatge="Moviment modificat correctament."), code=303
+        )
 
     return app

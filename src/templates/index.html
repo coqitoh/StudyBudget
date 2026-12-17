@@ -26,6 +26,7 @@
         <th>Import</th>
         <th>Categoria</th>
         <th>Data</th>
+        <th>Accions</th>
       </tr>
     </thead>
     <tbody>
@@ -36,6 +37,7 @@
         <td>{{ formatar_import_centims(moviment["import_centims"]) }}</td>
         <td>{{ moviment["categoria_nom"] }}</td>
         <td>{{ moviment["data"] }}</td>
+        <td><a href="{{ url_for('formulari_editar_moviment', moviment_id=moviment['id']) }}">Editar</a></td>
       </tr>
       {% endfor %}
     </tbody>
