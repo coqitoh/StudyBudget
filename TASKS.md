@@ -75,7 +75,7 @@ Crear l'estructura mínima del projecte i configurar una aplicació Flask execut
 - L'estructura respecta AGENTS.md.
 - No s'han implementat funcionalitats de negoci.
 
-### [ ] T1.02 — Implementar la inicialització de SQLite
+### [x] T1.02 — Implementar la inicialització de SQLite
 
 **Descripció:**
 

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from flask import Flask, render_template
 
+from src.db import init_app as init_db_app
+
 
 def create_app(test_config: dict | None = None) -> Flask:
     """Crea i configura l'aplicació Flask de StudyBudget."""
@@ -12,6 +14,8 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     if test_config:
         app.config.update(test_config)
+
+    init_db_app(app)
 
     @app.get("/")
     def pagina_principal():
