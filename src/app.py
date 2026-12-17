@@ -22,6 +22,3 @@ def create_app(test_config: dict | None = None) -> Flask:
         return render_template("index.html")
 
     return app
-
-
-app = create_app()

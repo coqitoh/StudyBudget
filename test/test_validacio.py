@@ -5,9 +5,6 @@ from pathlib import Path
 
 import pytest
 
-ARREL_PROJECTE = Path(__file__).resolve().parents[1]
-if str(ARREL_PROJECTE) not in sys.path:
-    sys.path.insert(0, str(ARREL_PROJECTE))
 
 from src.app import create_app
 from src.db import llistar_categories_per_tipus, obtenir_connexio
@@ -95,7 +92,10 @@ def test_imports_invalids(tmp_path: Path):
         "0": "L'import ha de ser superior a zero.",
         "-5": "L'import ha de ser superior a zero.",
         "8.555": "L'import ha de tenir com a màxim dos decimals.",
+        "8.500": "L'import ha de tenir com a màxim dos decimals.",
+        "0.010": "L'import ha de tenir com a màxim dos decimals.",
         "1000000.00": "L'import supera el màxim permès.",
+        "99999999999999999999999999": "L'import supera el màxim permès.",
     }
 
     for valor, missatge in casos.items():
@@ -136,6 +136,16 @@ def test_categoria_inexistent(tmp_path: Path):
     dades["categoria_id"] = "999999"
 
     assert _error_camp(app, dades, "categoria_id") == "La categoria no existeix."
+
+
+def test_categoria_id_fora_de_rang_no_provoca_excepcio(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    base = _dades_base(app)
+
+    for valor in ["999999999999999999999999999999", "-999999999999999999999999999999", "0"]:
+        dades = dict(base)
+        dades["categoria_id"] = valor
+        assert _error_camp(app, dades, "categoria_id") == "La categoria no existeix."
 
 
 def test_categoria_incompatible(tmp_path: Path):

@@ -6,9 +6,6 @@ from pathlib import Path
 
 import pytest
 
-ARREL_PROJECTE = Path(__file__).resolve().parents[1]
-if str(ARREL_PROJECTE) not in sys.path:
-    sys.path.insert(0, str(ARREL_PROJECTE))
 
 from src.app import create_app
 from src.db import llistar_categories_per_tipus, obtenir_connexio

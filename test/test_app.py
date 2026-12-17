@@ -6,9 +6,6 @@ from pathlib import Path
 from flask import Flask
 
 # Permet executar les proves des de l'arrel del projecte
-ARREL_PROJECTE = Path(__file__).resolve().parents[1]
-if str(ARREL_PROJECTE) not in sys.path:
-    sys.path.insert(0, str(ARREL_PROJECTE))
 
 from src.app import create_app
 

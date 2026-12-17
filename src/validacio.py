@@ -10,7 +10,9 @@ from src.db import obtenir_categoria_per_id
 
 TIPUS_VALID = {"INGRES", "DESPESA"}
 FORMAT_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-FORMAT_IMPORT = re.compile(r"^\d+([.,]\d{1,2})?$")
+FORMAT_IMPORT_NUMERIC = re.compile(r"^-?\d+([.,]\d+)?$")
+MAX_IMPORT = Decimal("999999.99")
+MAX_SQLITE_INT = 2**63 - 1
 
 
 class ErrorValidacio(ValueError):
@@ -69,7 +71,7 @@ def _validar_import(valor: Any, errors: dict[str, str]) -> int | None:
         return None
 
     # Distingeix format invàlid de nombre vàlid però no permès (ex: -5).
-    if not re.fullmatch(r"[+-]?\d+([.,]\d+)?", text):
+    if not FORMAT_IMPORT_NUMERIC.fullmatch(text):
         errors["import"] = "L'import no és vàlid."
         return None
 
@@ -84,15 +86,17 @@ def _validar_import(valor: Any, errors: dict[str, str]) -> int | None:
         errors["import"] = "L'import no és vàlid."
         return None
 
+    parts = normalitzat.lstrip("-+").split(".")
+    decimals = len(parts[1]) if len(parts) == 2 else 0
+    if decimals > 2:
+        errors["import"] = "L'import ha de tenir com a màxim dos decimals."
+        return None
+
     if decimal_import <= 0:
         errors["import"] = "L'import ha de ser superior a zero."
         return None
 
-    if decimal_import != decimal_import.quantize(Decimal("0.01")):
-        errors["import"] = "L'import ha de tenir com a màxim dos decimals."
-        return None
-
-    if decimal_import > Decimal("999999.99"):
+    if decimal_import > MAX_IMPORT:
         errors["import"] = "L'import supera el màxim permès."
         return None
 
@@ -107,11 +111,20 @@ def _validar_categoria(
     connexio: sqlite3.Connection | None,
 ) -> int | None:
     text = "" if valor is None else str(valor).strip()
-    if not text.isdigit():
+    if not re.fullmatch(r"[+-]?\d+", text):
         errors["categoria_id"] = "La categoria no existeix."
         return None
 
-    categoria_id = int(text)
+    try:
+        categoria_id = int(text)
+    except ValueError:
+        errors["categoria_id"] = "La categoria no existeix."
+        return None
+
+    if categoria_id < 1 or categoria_id > MAX_SQLITE_INT:
+        errors["categoria_id"] = "La categoria no existeix."
+        return None
+
     categoria = obtenir_categoria_per_id(categoria_id, connexio)
     if categoria is None:
         errors["categoria_id"] = "La categoria no existeix."
