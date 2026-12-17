@@ -29,9 +29,9 @@ Cada tasca disposa d'un identificador únic, una descripció, unes dependències
 
 ## Increment 1 — Gestió econòmica bàsica
 
-Versió de l'especificació: 1.0.
+Versió de l'especificació: 1.1.
 
-Estat: pendent de desenvolupament.
+Estat: completat i validat.
 
 ### Objectiu
 
@@ -561,7 +561,7 @@ Verificar transversalment les restriccions de seguretat, persistència i integri
 - Les consultes i els càlculs respecten les restriccions tècniques.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.15 — Validar i tancar l'increment 1
+### [x] T1.15 — Validar i tancar l'increment 1
 
 **Descripció:**
 
@@ -604,6 +604,13 @@ Verificar el compliment complet de l'especificació de l'increment 1 abans de co
 - L'aplicació funciona correctament dins del Dev Container.
 - L'equip ha aprovat el resultat de l'increment.
 - No s'han implementat funcionalitats de l'increment 2.
+
+**Resultats de la validació (2026-12-17):**
+
+- Resultat global: satisfactòria; l'equip ha aprovat el primer increment i n'ha autoritzat el tancament.
+- Comprovacions automatitzades: `python3 -m pytest -v` → 84 passed, 0 failed; arrencada de l'aplicació al Dev Container; historial incremental revisat; models Mermaid coherents; cap funcionalitat de l'increment 2 a `src/`.
+- Comprovacions manuals de l'equip: registre, consulta, edició i eliminació de moviments; actualització del resum; persistència després de reiniciar; GS-06, GS-10, GS-30, GS-33, GS-48 i GS-49.
+- Verificacions tècniques VT-01 a VT-07: satisfactòries; el detall, amb la distinció entre comprovacions automatitzades, manuals i documentals, està registrat a `SPECIFICATIONS.md`, secció 5.11.
 
 ## Increment 2 — Planificació i anàlisi econòmica
 

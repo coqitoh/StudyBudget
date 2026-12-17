@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — StudyBudget (v1.0)
+# SPECIFICATIONS.md — StudyBudget (v1.1)
 
 ## 1. Visió General
 
@@ -30,7 +30,7 @@ L'aplicació està concebuda per a un ús individual i local. No inclou autentic
 
 #### Increment 1 — Gestió econòmica bàsica
 
-Estat: especificat, pendent de desenvolupament.
+Estat: completat i validat.
 
 Funcionalitats:
 
@@ -66,6 +66,7 @@ Les funcionalitats del segon increment no s'han d'implementar fins que els seus 
 ### 1.5. Historial de versions
 
 - Versió 1.0: especificació inicial de la gestió econòmica bàsica corresponent a l'increment 1.
+- Versió 1.1: tancament i validació de l'increment 1; documentació dels resultats de les verificacions tècniques VT-01 a VT-07.
 
 ## 2. User Stories (Històries d'Usuari)
 
@@ -1309,3 +1310,39 @@ L'increment 1 es considerarà completat quan:
 - No s'hagin implementat funcionalitats corresponents al segon increment.
 
 La finalització de l'increment s'haurà de registrar a l'historial de versions de l'especificació abans de començar el desenvolupament del segon increment.
+
+### 5.11. Resultats de la validació de l'increment 1
+
+Data de la validació: 2026-12-17.
+
+Resultat global: satisfactòria. L'equip ha aprovat el primer increment i n'ha autoritzat el tancament. No s'han modificat els requisits, les històries d'usuari ni els escenaris Gherkin existents.
+
+**Comprovacions automatitzades**
+
+- `python3 -m pytest -v`: 84 proves recollides, 84 superades, 0 fallides, en 6,47 s.
+- Les proves automatitzades cobreixen els escenaris susceptibles d'automatització amb bases de dades temporals independents; GS-43 queda cobert per la combinació de la prova de canvi de tipus i de les proves de resum.
+- Revisió del diff: només s'han modificat `SPECIFICATIONS.md` i `TASKS.md` per documentar el tancament; l'historial de Git conté 19 commits, inclòs un commit independent per a T1.01 a T1.14 i els commits documentals i de revisió de l'increment.
+- Revisió estàtica: els models Mermaid són coherents amb `src/db.py` i `src/app.py`; la lògica de negoci, la persistència, les rutes i la presentació estan separades; no s'han detectat funcionalitats de l'increment 2 a `src/`.
+- Execució al Dev Container: `python3 -m flask --app src.app run --host=0.0.0.0 --port=5000` va arrencar sense errors i va escoltar a `http://127.0.0.1:5000`.
+
+**Comprovacions manuals de l'equip**
+
+- Registre, consulta, edició i eliminació de moviments: satisfactòries.
+- Actualització del resum econòmic: satisfactòria.
+- Persistència de les dades després de reiniciar l'aplicació: satisfactòria.
+- Selecció dinàmica de categories (GS-06): satisfactòria.
+- Cancel·lació del registre, l'edició i l'eliminació (GS-10, GS-30 i GS-33): satisfactòria.
+- Disseny responsive a 360, 768 i 1440 píxels (GS-48): satisfactòria.
+- Navegació per teclat i accessibilitat (GS-49): satisfactòria.
+
+**Verificacions tècniques**
+
+| Verificació | Tipus de comprovació | Resultat real |
+| --- | --- | --- |
+| VT-01 | Revisió documental i estàtica de `requirements.txt` i del codi | Satisfactòria: Python 3.11.18, Flask, SQLite3, HTML5, CSS3, Jinja2 i JavaScript Vanilla, sense dependències alienes a les autoritzades. |
+| VT-02 | Automatitzada | Satisfactòria: `python3 -m pytest -v` → 84 passed, 0 failed; revisada la cobertura dels escenaris automatitzables. |
+| VT-03 | Automatitzada i revisió documental | Satisfactòria: prova automatitzada de textos en català i revisió dels missatges de validació. |
+| VT-04 | Manual de l'equip, amb suport automatitzat | Satisfactòria: GS-48 i GS-49 verificats manualment a 360, 768 i 1440 píxels i amb navegació per teclat; proves estructurals d'accessibilitat superades. |
+| VT-05 | Revisió estàtica | Satisfactòria: lògica de negoci, persistència, rutes i presentació separades en mòduls i plantilles diferents. |
+| VT-06 | Automatitzada i execució manual al Dev Container | Satisfactòria: pytest i arrencada de l'aplicació executats dins del contenidor, al port 5000. |
+| VT-07 | Automatitzada i revisió estàtica | Satisfactòria: proves de consultes parametritzades, SQL sense interpolació i imports representats com a enters en cèntims. |
