@@ -525,7 +525,7 @@ Aplicar un disseny visual coherent, professional i adaptable a les pantalles del
 - No s'han introduït regressions funcionals.
 - L'equip ha verificat manualment GS-48 i GS-49.
 
-### [ ] T1.14 — Verificar la seguretat i la integritat
+### [x] T1.14 — Verificar la seguretat i la integritat
 
 **Descripció:**
 
