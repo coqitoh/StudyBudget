@@ -1,4 +1,4 @@
-# SPECIFICATIONS.md — StudyBudget (v1.1)
+# SPECIFICATIONS.md — StudyBudget (v2.0)
 
 ## 1. Visió General
 
@@ -47,9 +47,9 @@ Funcionalitats:
 
 #### Increment 2 — Planificació i anàlisi econòmica
 
-Estat: planificat, pendent d'especificació detallada.
+Estat: especificat, pendent de planificació de tasques i desenvolupament.
 
-Funcionalitats previstes:
+Funcionalitats especificades:
 
 - Filtratge de moviments per mes, tipus i categoria.
 - Resum econòmic mensual.
@@ -67,6 +67,8 @@ Les funcionalitats del segon increment no s'han d'implementar fins que els seus 
 
 - Versió 1.0: especificació inicial de la gestió econòmica bàsica corresponent a l'increment 1.
 - Versió 1.1: tancament i validació de l'increment 1; documentació dels resultats de les verificacions tècniques VT-01 a VT-07.
+
+- Versió 2.0: especificació del segon increment; es conserva la validació del primer increment.
 
 ## 2. User Stories (Històries d'Usuari)
 
@@ -117,6 +119,62 @@ Increment: 1.
 Com a estudiant, vull utilitzar una interfície clara i adaptable a diferents dispositius, per gestionar la meva economia de manera còmoda.
 
 Increment: 1.
+
+### Històries d’usuari — Increment 2
+
+### US-09 — Filtrar moviments
+
+Com a estudiant, vull filtrar els moviments per mes, tipus i categoria, per localitzar les operacions que m’interessen.
+
+Increment: 2.
+
+### US-10 — Consultar el resum mensual
+
+Com a estudiant, vull consultar els totals d’un mes, per analitzar la meva economia mensual.
+
+Increment: 2.
+
+### US-11 — Visualitzar despeses
+
+Com a estudiant, vull veure la distribució de despeses per categoria, per identificar on gasto més.
+
+Increment: 2.
+
+### US-12 — Gestionar pressupostos
+
+Com a estudiant, vull configurar i modificar un pressupost mensual, per limitar les meves despeses.
+
+Increment: 2.
+
+### US-13 — Consultar avisos
+
+Com a estudiant, vull conèixer l’estat del pressupost, per detectar excessos de despesa.
+
+Increment: 2.
+
+### US-14 — Gestionar objectius
+
+Com a estudiant, vull crear, editar i eliminar objectius d’estalvi, per planificar les meves metes.
+
+Increment: 2.
+
+### US-15 — Gestionar aportacions
+
+Com a estudiant, vull registrar i eliminar aportacions, per controlar els diners reservats.
+
+Increment: 2.
+
+### US-16 — Consultar el progrés
+
+Com a estudiant, vull consultar l’import estalviat i el percentatge assolit, per conèixer el progrés dels objectius.
+
+Increment: 2.
+
+### US-17 — Exportar moviments
+
+Com a estudiant, vull descarregar els moviments filtrats en CSV, per consultar-los fora de l’aplicació.
+
+Increment: 2.
 
 ## 3. Models (Mermaid)
 
@@ -265,6 +323,85 @@ Aquest model està relacionat amb les històries US-01, US-02, US-03 i US-06.
 - RN-07: El saldo pot ser positiu, negatiu o zero.
 - RN-08: Els imports es mostren en euros, amb dos decimals i coma com a separador decimal.
 - RN-09: Els moviments s'ordenen per data descendent i, en cas d'empat, per identificador descendent.
+
+### 3.4. Model de dades ampliat — Increment 2
+
+```mermaid
+classDiagram
+    direction LR
+    class Categoria {
+        +INTEGER id PK
+        +TEXT nom
+        +TEXT tipus
+    }
+    class Moviment {
+        +INTEGER id PK
+        +TEXT concepte
+        +INTEGER import_centims
+        +TEXT data
+        +INTEGER categoria_id FK
+    }
+    class Pressupost {
+        +INTEGER id PK
+        +TEXT mes UNIQUE
+        +INTEGER limit_centims
+    }
+    class ObjectiuEstalvi {
+        +INTEGER id PK
+        +TEXT nom
+        +INTEGER import_objectiu_centims
+    }
+    class Aportacio {
+        +INTEGER id PK
+        +INTEGER objectiu_id FK
+        +INTEGER import_centims
+        +TEXT data
+    }
+    Categoria "1" -- "0..*" Moviment : classifica
+    ObjectiuEstalvi "1" -- "0..*" Aportacio : rep
+```
+
+Tots els atributs són obligatoris. Els identificadors són enters positius generats automàticament. Pressupost.mes és un mes gregorià YYYY-MM (any 0001–9999); és únic. Els tres nous camps monetaris són enters entre 1 i 99999999 cèntims. El nom de l'objectiu té entre 1 i 100 caràcters després de retallar espais; es permeten noms repetits. Aportacio.data segueix RF-14. Cada aportació referencia exactament un objectiu existent; eliminar un objectiu elimina les seves aportacions en la mateixa transacció (ON DELETE CASCADE). Pressupost es relaciona conceptualment amb els moviments pel mes de la data, no per una clau forana. Les entitats de l'increment 1 mantenen les seves restriccions.
+
+### 3.5. Model d'interacció — Consulta mensual
+
+```mermaid
+sequenceDiagram
+    actor U as Estudiant
+    participant N as Navegador
+    participant F as Aplicacio Flask
+    participant V as Validador
+    participant P as Persistencia
+    participant BD as SQLite
+    U->>N: Seleccionar mes
+    N->>F: GET /resum?mes=2026-12
+    F->>V: Validar mes
+    alt Mes invalid
+        V-->>F: Error
+        F-->>N: HTTP 400
+    else Mes valid
+        V-->>F: Mes normalitzat
+        F->>P: Consultar totals, categories i pressupost
+        P->>BD: SELECT parametritzats pel mes
+        BD-->>P: Resultats
+        P-->>F: Dades agregades i pressupost
+        F->>F: Calcular saldo i estat del pressupost
+        F-->>N: HTTP 200 amb resum i grafic
+        N-->>U: Mostrar indicadors i avisos
+    end
+```
+
+### 3.6. Regles de negoci — Increment 2
+
+- RN-10: Els filtres actius es combinen amb AND; els absents no restringeixen la consulta.
+- RN-11: El resum global conserva el comportament de l'increment 1; el resum mensual és independent dels filtres de tipus i categoria.
+- RN-12: El mes correspon als primers set caràcters de la data del moviment; el mes per defecte del resum és el mes local del servidor.
+- RN-13: El pressupost només comptabilitza despeses del mes seleccionat. Restant = límit menys despeses. Sense pressupost no hi ha avís; restant negatiu significa superat, zero assolit i positiu disponible.
+- RN-14: L'estalvi acumulat és la suma de les aportacions de l'objectiu; no modifica els moviments, el saldo ni el pressupost.
+- RN-15: El progrés és la part entera inferior de 100 × estalvi / objectiu; pot superar el 100%. La barra visual es limita al 100%. Un objectiu està assolit quan l'estalvi és igual o superior a l'import objectiu.
+- RN-16: Les aportacions poden superar l'objectiu; no es comprova el saldo disponible.
+- RN-17: Els percentatges de despesa es calculen amb divisió entera de 100 × despesa de categoria / despesa total. Si el total és zero no es calcula cap percentatge. Els percentatges mostrats poden sumar menys de 100 per truncament.
+- RN-18: L'exportació utilitza els mateixos filtres i ordre que el llistat.
 
 ## 4. Requisits
 
@@ -677,6 +814,305 @@ Els formularis de registre i edició han d'incloure:
 - Missatges de validació associats als camps.
 
 La pantalla de confirmació d'eliminació ha d'identificar el moviment seleccionat i oferir les accions de confirmar i cancel·lar.
+
+### 4.7. Requisits funcionals — Increment 2
+
+**RF-39 — Ampliació de la base de dades**
+
+Quan s’iniciï l’aplicació, el sistema haurà de crear les tres entitats noves que faltin sense alterar les dades existents.
+
+Traçabilitat: US-07, US-12, US-14, US-15.
+
+**RF-40 — Controls de filtratge**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de seleccionar mes, tipus i categoria al llistat, amb una opció sense restricció per a cada filtre.
+
+Traçabilitat: US-09.
+
+**RF-41 — Filtre de mes**
+
+Quan se seleccioni un mes vàlid, el sistema haurà de mostrar únicament els moviments amb data dins d’aquest mes.
+
+Traçabilitat: US-09.
+
+**RF-42 — Filtre de tipus**
+
+Quan se seleccioni un tipus vàlid, el sistema haurà de mostrar únicament els moviments d’aquest tipus.
+
+Traçabilitat: US-09.
+
+**RF-43 — Filtre de categoria**
+
+Quan se seleccioni una categoria existent, el sistema haurà de mostrar únicament els moviments associats a aquesta categoria.
+
+Traçabilitat: US-09.
+
+**RF-44 — Combinació de filtres**
+
+Quan s’apliquin diversos filtres, el sistema haurà de retornar la intersecció dels resultats mantenint l’ordre RN-09.
+
+Traçabilitat: US-09.
+
+**RF-45 — Validació dels filtres**
+
+Quan es rebi un filtre invàlid, el sistema haurà de retornar HTTP 400 amb un missatge en català; un tipus i una categoria incompatibles es consideren invàlids.
+
+Traçabilitat: US-09, US-17.
+
+**RF-46 — Restabliment de filtres**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de restablir tots els filtres i mostrar tots els moviments.
+
+Traçabilitat: US-09.
+
+**RF-47 — Resultat buit filtrat**
+
+Quan una consulta filtrada no retorni moviments, el sistema haurà de mostrar «No hi ha moviments que coincideixin amb els filtres.»
+
+Traçabilitat: US-09.
+
+**RF-48 — Selecció mensual**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de seleccionar un mes al resum mensual, amb el mes local actual per defecte.
+
+Traçabilitat: US-10.
+
+**RF-49 — Totals mensuals**
+
+Quan es consulti un mes vàlid, el sistema haurà de mostrar els ingressos, les despeses i el saldo calculats exclusivament amb els moviments del mes.
+
+Traçabilitat: US-10.
+
+**RF-50 — Resum mensual buit**
+
+Quan no existeixin moviments del mes seleccionat, el sistema haurà de mostrar els tres totals a 0,00 €.
+
+Traçabilitat: US-10.
+
+**RF-51 — Validació del mes**
+
+Quan es rebi un mes explícit que no sigui YYYY-MM gregorià vàlid, el sistema haurà de retornar HTTP 400 sense modificar dades.
+
+Traçabilitat: US-10, US-12, US-13.
+
+**RF-52 — Agrupació de despeses**
+
+Quan es consulti el resum mensual, el sistema haurà de calcular la suma de despeses per categoria del mes seleccionat, excloent ingressos i categories sense despesa.
+
+Traçabilitat: US-11.
+
+**RF-53 — Gràfic de despeses**
+
+Quan hi hagi despeses mensuals, el sistema haurà de mostrar un gràfic de barres amb nom, import i percentatge textual de cada categoria segons RN-17.
+
+Traçabilitat: US-11.
+
+**RF-54 — Gràfic buit**
+
+Quan el total mensual de despeses sigui zero, el sistema haurà de mostrar «No hi ha despeses aquest mes.» en lloc de barres.
+
+Traçabilitat: US-11.
+
+**RF-55 — Formulari de pressupost**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat d’introduir el mes i el límit en euros i consultar el límit existent del mes seleccionat.
+
+Traçabilitat: US-12.
+
+**RF-56 — Desament de pressupost**
+
+Quan es desi un pressupost vàlid, el sistema haurà de crear-lo si el mes no existeix o actualitzar exclusivament el límit del pressupost existent.
+
+Traçabilitat: US-12.
+
+**RF-57 — Validació de pressupost**
+
+Quan es desi un pressupost, el sistema haurà de validar el límit amb RF-10 i RF-11; si és invàlid haurà de rebutjar-lo amb HTTP 400, error de camp i conservació dels camps vàlids.
+
+Traçabilitat: US-12.
+
+**RF-58 — Estat del pressupost**
+
+Quan existeixi un pressupost del mes, el sistema haurà de mostrar el límit, les despeses i l’import restant segons RN-13.
+
+Traçabilitat: US-13.
+
+**RF-59 — Avís de superació**
+
+Quan les despeses mensuals superin el límit, el sistema haurà de mostrar «Pressupost superat» i l’import excedit.
+
+Traçabilitat: US-13.
+
+**RF-60 — Pressupost assolit**
+
+Quan les despeses mensuals siguin iguals al límit, el sistema haurà de mostrar «Pressupost assolit» sense avís de superació.
+
+Traçabilitat: US-13.
+
+**RF-61 — Absència de pressupost**
+
+Quan no existeixi pressupost del mes, el sistema haurà de mostrar «No hi ha pressupost configurat.» sense avís de superació.
+
+Traçabilitat: US-13.
+
+**RF-62 — Actualització mensual**
+
+Quan es consulti el resum després de crear, editar o eliminar moviments, el sistema haurà de recalcular totals, gràfic i estat del pressupost amb les dades actuals.
+
+Traçabilitat: US-10, US-11, US-13.
+
+**RF-63 — Creació d’objectius**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de crear un objectiu amb nom i import objectiu en euros i desar-lo si és vàlid.
+
+Traçabilitat: US-14.
+
+**RF-64 — Validació d’objectius**
+
+Quan es desi un objectiu, el sistema haurà de validar el nom segons RF-09 i l’import segons RF-10 i RF-11; si són invàlids haurà de retornar HTTP 400 amb errors de camp i conservar els camps vàlids sense modificar dades.
+
+Traçabilitat: US-14.
+
+**RF-65 — Consulta d’objectius**
+
+El sistema haurà de mostrar els objectius per identificador descendent amb nom, import objectiu, estalvi i progrés; si no n’hi ha haurà de mostrar «No hi ha objectius d’estalvi.»
+
+Traçabilitat: US-14, US-16.
+
+**RF-66 — Edició d’objectius**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat d’editar el nom i l’import objectiu mitjançant un formulari preemplenat, conservant identificador i aportacions.
+
+Traçabilitat: US-14.
+
+**RF-67 — Eliminació d’objectius**
+
+Quan es confirmi explícitament l’eliminació d’un objectiu mitjançant POST, el sistema haurà d’eliminar l’objectiu i les seves aportacions en una transacció, sense alterar altres objectius ni moviments.
+
+Traçabilitat: US-14, US-15.
+
+**RF-68 — Registre d’aportacions**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de registrar una aportació amb import i data en un objectiu existent.
+
+Traçabilitat: US-15.
+
+**RF-69 — Validació d’aportacions**
+
+Quan es desi una aportació, el sistema haurà de validar import segons RF-10 i RF-11 i data segons RF-14; si són invàlids haurà de retornar HTTP 400 amb errors de camp i conservar els camps vàlids sense modificar dades.
+
+Traçabilitat: US-15.
+
+**RF-70 — Consulta d’aportacions**
+
+Quan es consulti un objectiu, el sistema haurà de mostrar les seves aportacions amb import i data en ordre de data descendent i identificador descendent; si no n’hi ha haurà de mostrar «No hi ha aportacions.»
+
+Traçabilitat: US-15.
+
+**RF-71 — Eliminació d’aportacions**
+
+Quan es confirmi explícitament l’eliminació d’una aportació mitjançant POST, el sistema haurà d’eliminar exclusivament l’aportació seleccionada.
+
+Traçabilitat: US-15.
+
+**RF-72 — Recursos inexistents**
+
+Quan es consulti o modifiqui un objectiu o aportació inexistent, o una aportació no pertanyi a l’objectiu indicat, el sistema haurà de retornar HTTP 404 sense modificar dades.
+
+Traçabilitat: US-14, US-15.
+
+**RF-73 — Cancel·lació d’operacions**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de cancel·lar formularis i confirmacions nous sense modificar dades persistents.
+
+Traçabilitat: US-12, US-14, US-15.
+
+**RF-74 — Càlcul del progrés**
+
+Quan es consulti un objectiu, el sistema haurà de mostrar l’estalvi acumulat i el percentatge segons RN-15.
+
+Traçabilitat: US-16.
+
+**RF-75 — Objectiu assolit**
+
+Quan l’estalvi acumulat sigui igual o superior a l’objectiu, el sistema haurà de mostrar «Objectiu assolit» i el percentatge real, limitant la barra al 100%.
+
+Traçabilitat: US-16.
+
+**RF-76 — Actualització i independència de l’estalvi**
+
+Quan es registri o elimini una aportació o es modifiqui l’import objectiu, el sistema haurà de recalcular el progrés sense modificar moviments ni totals econòmics.
+
+Traçabilitat: US-15, US-16.
+
+**RF-77 — Persistència ampliada**
+
+Quan es reiniciï l’aplicació, el sistema haurà de conservar pressupostos, objectius i aportacions amb els identificadors i valors originals.
+
+Traçabilitat: US-07, US-12, US-14, US-15.
+
+**RF-78 — Exportació CSV**
+
+El sistema haurà de proporcionar a l’usuari la possibilitat de descarregar un CSV amb els moviments que coincideixin amb els filtres actius, en ordre RN-09 i amb el format definit al contracte.
+
+Traçabilitat: US-17.
+
+**RF-79 — Exportació buida**
+
+Quan no hi hagi moviments coincidents, el sistema haurà de generar un CSV que contingui únicament la capçalera.
+
+Traçabilitat: US-17.
+
+**RF-80 — Confirmació de modificacions**
+
+Quan es completi correctament una modificació de pressupost, objectiu o aportació, el sistema haurà de redirigir amb HTTP 303 i mostrar un missatge de confirmació en català a la pantalla de destinació.
+
+Traçabilitat: US-12, US-14, US-15.
+
+### 4.8. Requisits no funcionals — Increment 2
+
+Els RNF-01 a RNF-16 continuen aplicant-se a totes les funcionalitats noves.
+
+**RNF-17 — Compatibilitat de dades**
+
+El sistema haurà d'ampliar l'esquema SQLite de manera idempotent, sense eliminar ni recrear les taules existents. Traçabilitat: US-07.
+
+**RNF-18 — Representació gràfica**
+
+El sistema haurà de generar els gràfics amb HTML/CSS, SVG o JavaScript Vanilla, sense dependències externes, amb una alternativa textual accessible. Traçabilitat: US-11, US-16.
+
+**RNF-19 — Exportació interoperable**
+
+El sistema haurà de generar CSV mitjançant el mòdul csv de Python, amb UTF-8 amb BOM, separador punt i coma i escapament correcte de camps. Els camps textuals controlats per l'usuari que, després d'ignorar espais inicials, comencin per =, +, - o @, o comencin per tabulador o retorn de carro, s'hauran de prefixar amb un apòstrof en l'exportació per evitar interpretació com a fórmula. Les dades originals no es modifiquen. Traçabilitat: US-17.
+
+**RNF-20 — Integritat de les noves operacions**
+
+El sistema haurà d'executar les modificacions noves exclusivament mitjançant POST i transaccions SQLite; les consultes GET no hauran de modificar dades de negoci. Traçabilitat: US-12, US-14, US-15.
+
+### 4.9. Contracte web — Increment 2
+
+- GET /?mes=YYYY-MM&tipus=DESPESA&categoria_id=ID : llistat filtrat; paràmetres opcionals, buit equival a absent. Els totals globals no es filtren.
+- GET /resum?mes=YYYY-MM : resum mensual; si mes és absent, mes local actual.
+- GET /pressupost?mes=YYYY-MM : formulari del pressupost; mes local actual si absent.
+- POST /pressupost : desar mes i límit; redirecció a /resum amb el mes desat.
+- GET /objectius : llista d'objectius.
+- GET i POST /objectius/nou : formulari i creació; destinació /objectius.
+- GET /objectius/id : detall i aportacions.
+- GET i POST /objectius/id/editar : formulari i edició; destinació /objectius/id.
+- GET i POST /objectius/id/eliminar : confirmació i eliminació; destinació /objectius.
+- GET i POST /objectius/id/aportacions/nova : formulari i registre; destinació /objectius/id.
+- GET i POST /objectius/id/aportacions/aid/eliminar : confirmació i eliminació; destinació /objectius/id.
+- GET /moviments/exportar : descàrrega CSV amb els mateixos paràmetres que GET /.
+
+Els identificadors id i aid són enters positius. Els formularis cancel·lats tornen a la destinació indicada per a l'operació correcta, excepte el pressupost, que torna al resum del mes consultat. Els codis HTTP de l'apartat 4.4 continuen vigents. Les rutes noves de consulta no alteren les dades de negoci.
+
+CSV: Content-Type text/csv; charset=utf-8, Content-Disposition attachment amb nom moviments.csv. Capçalera exacta: tipus;concepte;import_euros;categoria;data. Imports positius amb dos decimals i coma, sense símbol monetari; tipus INGRES o DESPESA, dates YYYY-MM-DD. Una fila per moviment. El mòdul csv gestiona cometes, separadors i salts de línia dins dels camps.
+
+### 4.10. Interfície i missatges — Increment 2
+
+La navegació ha de permetre accedir a Moviments, Resum mensual i Objectius d'estalvi. El llistat incorpora filtres, acció de restabliment i exportació. El resum mensual incorpora selector de mes, tres totals, gràfic accessible i estat del pressupost amb accés a configurar-lo. Els objectius incorporen llista, formularis, detall d'aportacions, progrés textual i confirmacions d'eliminació. Es conserva el disseny i l'accessibilitat de l'increment 1.
+
+Els errors de nom, import i data reutilitzen els criteris i missatges de 4.5 (substituint «concepte» per «nom» quan correspongui). Mes invàlid: «El mes no és vàlid. Utilitza el format YYYY-MM.» Filtre invàlid: «El filtre seleccionat no és vàlid.» Les confirmacions d'eliminació d'objectius han d'indicar que també s'eliminaran les aportacions associades.
 
 ## 5. Criteris d'acceptació i proves (Gherkin scenarios)
 
@@ -1346,3 +1782,341 @@ Resultat global: satisfactòria. L'equip ha aprovat el primer increment i n'ha a
 | VT-05 | Revisió estàtica | Satisfactòria: lògica de negoci, persistència, rutes i presentació separades en mòduls i plantilles diferents. |
 | VT-06 | Automatitzada i execució manual al Dev Container | Satisfactòria: pytest i arrencada de l'aplicació executats dins del contenidor, al port 5000. |
 | VT-07 | Automatitzada i revisió estàtica | Satisfactòria: proves de consultes parametritzades, SQL sense interpolació i imports representats com a enters en cèntims. |
+
+### 5.12. Escenaris Gherkin — Increment 2
+
+```gherkin
+Feature: Planificació i anàlisi econòmica
+
+  @GS-51 @RF-39
+  Scenario: Ampliació de la base de dades
+    Given una base de dades de l’increment 1 amb un moviment
+    When s’inicia l’aplicació dues vegades
+    Then existeixen les tres taules noves i el moviment original conserva totes les dades
+
+  @GS-52 @RF-40
+  Scenario: Controls de filtratge
+    Given la pàgina principal
+    When l’usuari consulta els filtres
+    Then es mostren els tres controls i les opcions sense restricció
+
+  @GS-53 @RF-41
+  Scenario: Filtre de mes
+    Given moviments de novembre i desembre de 2026
+    When es filtra per 2026-12
+    Then només apareixen els moviments de desembre
+
+  @GS-54 @RF-42
+  Scenario: Filtre de tipus
+    Given un ingrés i una despesa
+    When es filtra per DESPESA
+    Then només apareix la despesa
+
+  @GS-55 @RF-43
+  Scenario: Filtre de categoria
+    Given despeses de Menjar i Transport
+    When es filtra per Menjar
+    Then només apareixen els moviments de Menjar
+
+  @GS-56 @RF-44
+  Scenario: Combinació de filtres
+    Given despeses de Menjar de novembre i desembre i una despesa de Transport de desembre
+    When es filtra per 2026-12, DESPESA i Menjar
+    Then només apareixen les despeses de Menjar de desembre en ordre RN-09
+
+  @GS-57 @RF-45
+  Scenario: Validació dels filtres
+    Given una consulta de moviments
+    When es consulta amb mes 2026-13, tipus DESCONEGUT, categoria inexistent o una categoria incompatible amb el tipus, en peticions independents
+    Then cada resposta és HTTP 400 i les dades persistents no canvien
+
+  @GS-58 @RF-46
+  Scenario: Restabliment de filtres
+    Given un llistat filtrat
+    When es restableixen els filtres
+    Then es mostren tots els moviments i els controls queden sense restricció
+
+  @GS-59 @RF-47
+  Scenario: Resultat buit filtrat
+    Given un moviment de novembre
+    When es filtra per desembre
+    Then es mostra el missatge de resultat buit filtrat
+
+  @GS-60 @RF-48
+  Scenario: Selecció mensual
+    Given la pàgina de resum sense paràmetre mes
+    When l’usuari hi accedeix
+    Then es mostra el mes local actual i un selector de mes
+
+  @GS-61 @RF-49
+  Scenario: Totals mensuals
+    Given un ingrés de 10000 i una despesa de 2500 cèntims de desembre i un ingrés de 5000 de novembre
+    When es consulta desembre
+    Then els totals són 100,00 €, 25,00 € i 75,00 € respectivament
+
+  @GS-62 @RF-50
+  Scenario: Resum mensual buit
+    Given un mes sense moviments
+    When es consulta el resum del mes
+    Then els tres totals són 0,00 €
+
+  @GS-63 @RF-51
+  Scenario: Validació del mes
+    Given la pàgina de resum o el formulari de pressupost
+    When s’envia 2026-00, 2026-13, 2026-1 o 0000-01 en peticions independents
+    Then cada resposta és HTTP 400 i no es modifica cap dada
+
+  @GS-64 @RF-52
+  Scenario: Agrupació de despeses
+    Given despeses de Menjar de 1000 i 500 cèntims, Transport de 500 i un ingrés del mateix mes
+    When es consulta el resum
+    Then Menjar suma 1500 cèntims i Transport 500 cèntims; no apareixen categories d’ingrés
+
+  @GS-65 @RF-53
+  Scenario: Gràfic de despeses
+    Given Menjar amb 1500 i Transport amb 500 cèntims
+    When es consulta el gràfic
+    Then es mostren Menjar 15,00 € i 75%, Transport 5,00 € i 25%
+
+  @GS-66 @RF-54
+  Scenario: Gràfic buit
+    Given un mes amb ingressos però sense despeses
+    When es consulta el resum
+    Then es mostra el missatge i no es calcula cap percentatge
+
+  @GS-67 @RF-55
+  Scenario: Formulari de pressupost
+    Given un pressupost de desembre de 10000 cèntims
+    When s’obre el formulari de desembre
+    Then el mes i el límit de 100,00 € apareixen preemplenats
+
+  @GS-68 @RF-56
+  Scenario: Desament de pressupost
+    Given un pressupost de novembre de 8000 cèntims
+    When es desa desembre amb 100,00 € i després amb 120,00 €
+    Then existeix un únic pressupost de desembre de 12000 cèntims i novembre no canvia
+
+  @GS-69 @RF-57
+  Scenario: Validació de pressupost
+    Given un pressupost existent de 10000 cèntims
+    When s’envia un límit 0, -1, 8.500, abc o 1000000 en peticions independents
+    Then cada resposta és HTTP 400 amb error i el pressupost conserva el límit original
+
+  @GS-70 @RF-58
+  Scenario: Estat del pressupost
+    Given un pressupost de 10000 i despeses de 7500 cèntims
+    When es consulta el mes
+    Then es mostren 100,00 €, 75,00 € i 25,00 € amb estat Disponible
+
+  @GS-71 @RF-59
+  Scenario: Avís de superació
+    Given un pressupost de 10000 i despeses de 12000 cèntims
+    When es consulta el mes
+    Then es mostra Pressupost superat i un excés de 20,00 €
+
+  @GS-72 @RF-60
+  Scenario: Pressupost assolit
+    Given un pressupost i despeses de 10000 cèntims
+    When es consulta el mes
+    Then es mostra Pressupost assolit i restant 0,00 €
+
+  @GS-73 @RF-61
+  Scenario: Absència de pressupost
+    Given un mes amb despeses i sense pressupost
+    When es consulta el resum
+    Then es mostra el missatge sense avís de superació
+
+  @GS-74 @RF-62
+  Scenario: Actualització mensual
+    Given un pressupost de 10000 i una despesa de 9000 cèntims
+    When s’edita la despesa a 11000 i després s’elimina, consultant el resum després de cada operació
+    Then primer es mostra un excés de 10,00 € i després despeses zero i restant 100,00 €
+
+  @GS-75 @RF-63
+  Scenario: Creació d’objectius
+    Given que no existeixen objectius
+    When es desa Viatge amb import 300,00 €
+    Then existeix un objectiu Viatge amb identificador positiu i import de 30000 cèntims
+
+  @GS-76 @RF-64
+  Scenario: Validació d’objectius
+    Given un objectiu existent
+    When s’envia un nom buit, de 101 caràcters o un import invàlid en peticions independents de creació i edició
+    Then cada resposta és HTTP 400 i els objectius originals no canvien
+
+  @GS-77 @RF-65
+  Scenario: Consulta d’objectius
+    Given que no existeixen objectius
+    When es consulta la llista i després es creen dos objectius
+    Then primer es mostra el missatge buit i després els dos objectius en ordre descendent amb els indicadors
+
+  @GS-78 @RF-66
+  Scenario: Edició d’objectius
+    Given un objectiu Viatge de 30000 cèntims amb una aportació de 5000
+    When s’obre l’edició i es desa Vacances amb import 400,00 €
+    Then el formulari inicial conté els valors originals i el mateix objectiu conserva l’aportació i té import 40000 cèntims
+
+  @GS-79 @RF-67
+  Scenario: Eliminació d’objectius
+    Given dos objectius amb aportacions i un moviment
+    When es consulta la confirmació del primer i es confirma per POST
+    Then la consulta no modifica dades i el POST elimina només el primer objectiu i les seves aportacions
+
+  @GS-80 @RF-68
+  Scenario: Registre d’aportacions
+    Given un objectiu de 30000 cèntims
+    When es registra una aportació de 50,00 € amb data 2026-12-17
+    Then existeix una aportació de 5000 cèntims vinculada a l’objectiu amb aquesta data
+
+  @GS-81 @RF-69
+  Scenario: Validació d’aportacions
+    Given un objectiu sense aportacions
+    When s’envia import 0 o data 2026-02-30 en peticions independents
+    Then cada resposta és HTTP 400 i no es registra cap aportació
+
+  @GS-82 @RF-70
+  Scenario: Consulta d’aportacions
+    Given un objectiu amb aportacions de dates diferents i un altre sense aportacions
+    When es consulten els dos objectius
+    Then el primer mostra només les seves aportacions ordenades i el segon mostra el missatge buit
+
+  @GS-83 @RF-71
+  Scenario: Eliminació d’aportacions
+    Given un objectiu amb dues aportacions
+    When es consulta la confirmació de la primera i es confirma per POST
+    Then la consulta no modifica dades i el POST elimina només la primera aportació
+
+  @GS-84 @RF-72
+  Scenario: Recursos inexistents
+    Given dos objectius i una aportació del primer
+    When es consulta un objectiu inexistent o se sol·licita eliminar l’aportació des del segon objectiu per GET i POST
+    Then cada resposta és HTTP 404 i totes les dades es conserven
+
+  @GS-85 @RF-73
+  Scenario: Cancel·lació d’operacions
+    Given un pressupost i un objectiu amb aportacions
+    When es cancel·la cadascun dels formularis de pressupost, creació i edició d’objectiu, registre d’aportació i confirmacions d’eliminació
+    Then les dades originals es conserven i es torna a la pantalla de procedència definida al contracte
+
+  @GS-86 @RF-74
+  Scenario: Càlcul del progrés
+    Given un objectiu de 30000 cèntims amb aportacions de 5000 i 10000
+    When es consulta l’objectiu
+    Then es mostra 150,00 € estalviats i 50% de progrés
+
+  @GS-87 @RF-75
+  Scenario: Objectiu assolit
+    Given un objectiu de 10000 cèntims amb aportacions de 10000
+    When es consulta i després s’afegeix una aportació de 2500
+    Then primer es mostra 100% i després 125%, amb estat Objectiu assolit i barra completa en ambdós casos
+
+  @GS-88 @RF-76
+  Scenario: Actualització i independència de l’estalvi
+    Given un objectiu de 10000 cèntims sense aportacions i un ingrés de 20000
+    When s’afegeix una aportació de 5000, s’edita l’objectiu a 20000 i s’elimina l’aportació
+    Then el progrés passa de 0% a 50%, 25% i 0%, i el saldo continua sent 200,00 €
+
+  @GS-89 @RF-77
+  Scenario: Persistència ampliada
+    Given un pressupost, un objectiu i una aportació registrats
+    When es reinicia l’aplicació
+    Then totes les dades i relacions es conserven
+
+  @GS-90 @RF-78
+  Scenario: Exportació CSV
+    Given moviments de novembre i desembre
+    When es descarrega el CSV filtrat per desembre
+    Then el fitxer conté la capçalera definida i només els moviments de desembre ordenats
+
+  @GS-91 @RF-79
+  Scenario: Exportació buida
+    Given un filtre sense resultats
+    When es descarrega el CSV
+    Then el fitxer conté únicament la capçalera
+
+  @GS-92 @RF-80
+  Scenario: Confirmació de modificacions
+    Given un formulari vàlid de cadascuna de les noves operacions de modificació
+    When es completa cada operació
+    Then cada resposta és HTTP 303 i la destinació mostra una confirmació
+
+  @GS-93 @RNF-17
+  Scenario: Migració idempotent
+    Given una base de dades antiga amb moviments
+    When s’inicialitza dues vegades
+    Then les dades antigues es mantenen i no es dupliquen categories ni taules
+
+  @GS-94 @RNF-18
+  Scenario: Alternativa textual
+    Given un resum amb despeses i un objectiu amb aportacions
+    When es consulten els gràfics sense dependre del color
+    Then els noms, imports i percentatges són llegibles com a text
+
+  @GS-95 @RNF-19
+  Scenario: CSV amb camps especials
+    Given moviments amb conceptes que contenen punt i coma, cometes, salts de línia i un concepte que comença per =
+    When s’exporta i es llegeix el CSV amb el mòdul csv
+    Then cada moviment ocupa un registre lògic, els camps es recuperen correctament i el concepte de fórmula té un apòstrof inicial
+
+  @GS-96 @RNF-20
+  Scenario: Consultes sense modificació
+    Given un pressupost i un objectiu amb aportacions
+    When es consulten totes les rutes GET noves incloses les confirmacions
+    Then les dades de negoci es mantenen intactes
+
+  @GS-97 @RNF-04
+  Scenario: Integritat de les aportacions
+    Given una base de dades inicialitzada
+    When s’intenta inserir una aportació amb objectiu inexistent
+    Then SQLite rebutja la inserció
+
+  @GS-98 @RNF-10 @RNF-11
+  Scenario: Accessibilitat de pantalles noves
+    Given les pantalles noves de resum, pressupost i objectius
+    When es consulten a 360, 768 i 1440 píxels i es navega amb teclat
+    Then no hi ha desbordament horitzontal de pàgina i els controls tenen etiquetes i focus visible
+
+  @GS-99 @RNF-16
+  Scenario: Precisió de les aportacions
+    Given un objectiu de 100 cèntims
+    When es registren aportacions de 10 i 20 cèntims
+    Then l’estalvi és 0,30 € i el progrés és 30%
+
+  @GS-100 @RF-34
+  Scenario: Conservació del resum global
+    Given moviments de dos mesos
+    When es filtra el llistat per un mes
+    Then els totals globals continuen incloent tots els moviments
+
+```
+
+### 5.13. Verificacions tècniques — Increment 2
+
+**VT-08 — Regressió**
+
+Executar les 84 proves de referència de l’increment 1 i totes les noves; justificar qualsevol adaptació de proves sense relaxar els criteris originals.
+
+**VT-09 — Migració**
+
+Verificar l’ampliació idempotent sobre una còpia temporal de la base de dades antiga i la integritat referencial.
+
+**VT-10 — Interfície**
+
+Verificar manualment els filtres, gràfics, pressupostos, objectius, aportacions, cancel·lacions i exportació; repetir GS-48 i GS-49 a les pantalles noves.
+
+**VT-11 — Qualitat tècnica**
+
+Revisar separació de responsabilitats, consultes parametritzades, enters monetaris, CSV, dependències i coherència Mermaid.
+
+**VT-12 — Execució i traçabilitat**
+
+Executar l’aplicació i pytest al Dev Container; revisar correspondència US–RF–GS–tasques i historial Git.
+
+### 5.14. Criteris de finalització de l'increment 2
+
+- RF-39 a RF-80 i RNF-17 a RNF-20 implementats i verificats; els requisits previs continuen complint-se.
+- GS-51 a GS-100 verificats mitjançant pytest o comprovació manual justificada.
+- VT-08 a VT-12 satisfactoris i regressió de l'increment 1 superada.
+- Models Mermaid coherents amb la implementació i tasques atòmiques completades amb commits independents.
+- Aplicació executable al Dev Container i aprovació de l'equip.
+- Resultats reals documentats a l'especificació i tancament registrat a l'historial de versions. No es declara cap verificació nova superada abans d'executar-la.
