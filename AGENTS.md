@@ -78,12 +78,11 @@ Els fitxers `AGENTS.md`, `SPECIFICATIONS.md` i `TASKS.md` constitueixen la font 
 
 Abans d'executar qualsevol tasca, l'agent ha de:
 
-1. Llegir íntegrament `AGENTS.md`.
-2. Consultar la versió vigent de `SPECIFICATIONS.md`.
-3. Consultar `TASKS.md`.
-4. Identificar la tasca autoritzada per l'equip.
-5. Comprovar que totes les seves dependències estan completades.
-6. Identificar els requisits i escenaris Gherkin associats.
+1. Llegeix les directrius d'`AGENTS.md`.
+2. Consulta únicament la tasca autoritzada de `TASKS.md` i les seves dependències.
+3. Consulta els requisits, escenaris Gherkin, regles de negoci i models de `SPECIFICATIONS.md` aplicables a la tasca.
+4. Consulta únicament els fitxers de codi i proves necessaris.
+5. Amplia el context consultat només quan sigui necessari per garantir la correcció de la implementació.
 
 Les tasques han d'utilitzar els estats següents:
 
