@@ -6,10 +6,9 @@ from pathlib import Path
 
 import pytest
 
-
 from src.app import create_app
 from src.db import llistar_categories_per_tipus, obtenir_connexio
-from src.moviments import crear_moviment
+from src.moviments import crear_moviment, llistar_moviments, obtenir_moviment_per_id
 from src.validacio import ErrorValidacio
 
 
@@ -139,3 +138,50 @@ def test_insercio_usa_consulta_parametritzada_text_sql(tmp_path: Path):
 
     assert len(taules) == 1
     assert fila["concepte"] == "'); DROP TABLE Moviment; --"
+
+
+def test_llistar_moviments_buit(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+
+    with app.app_context():
+        moviments = llistar_moviments(obtenir_connexio())
+
+    assert moviments == []
+
+
+def test_llistar_moviments_ordre_i_categoria(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    dades1 = _dades_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-12-10")
+    dades2 = _dades_moviment(app, "DESPESA", "Transport", "Metro", "1,50", "2026-12-15")
+    dades3 = _dades_moviment(app, "DESPESA", "Estudis", "Llibre", "15,00", "2026-12-15")
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        id1 = crear_moviment(dades1, connexio)
+        id2 = crear_moviment(dades2, connexio)
+        id3 = crear_moviment(dades3, connexio)
+        moviments = llistar_moviments(connexio)
+
+    assert [m["concepte"] for m in moviments] == ["Llibre", "Metro", "Dinar"]
+    assert [m["id"] for m in moviments] == [id3, id2, id1]
+    assert moviments[0]["tipus"] == "DESPESA"
+    assert moviments[0]["categoria_nom"] == "Estudis"
+
+
+def test_obtenir_moviment_per_id_i_inexistent(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    dades = _dades_moviment(app, "INGRES", "Beca", "Beca", "250.00", "2026-12-11")
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        moviment_id = crear_moviment(dades, connexio)
+        moviment = obtenir_moviment_per_id(moviment_id, connexio)
+        inexistent = obtenir_moviment_per_id(999999, connexio)
+
+    assert moviment is not None
+    assert moviment["id"] == moviment_id
+    assert moviment["concepte"] == "Beca"
+    assert moviment["import_centims"] == 25000
+    assert moviment["tipus"] == "INGRES"
+    assert moviment["categoria_nom"] == "Beca"
+    assert inexistent is None

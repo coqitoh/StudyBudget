@@ -217,7 +217,7 @@ Implementar les operacions necessàries per emmagatzemar moviments econòmics v�
 - Les consultes SQL són parametritzades.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.06 — Implementar la consulta de moviments
+### [x] T1.06 — Implementar la consulta de moviments
 
 **Descripció:**
 

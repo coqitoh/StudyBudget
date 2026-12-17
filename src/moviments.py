@@ -25,3 +25,48 @@ def crear_moviment(dades: dict[str, Any], connexio: sqlite3.Connection | None = 
     )
     connexio_local.commit()
     return int(cursor.lastrowid)
+
+
+def llistar_moviments(connexio: sqlite3.Connection | None = None) -> list[sqlite3.Row]:
+    """Retorna tots els moviments amb la categoria associada, ordenats per data i id desc."""
+    connexio_local = connexio or obtenir_connexio()
+    cursor = connexio_local.execute(
+        """
+        SELECT
+            m.id,
+            m.concepte,
+            m.import_centims,
+            m.data,
+            m.categoria_id,
+            c.nom AS categoria_nom,
+            c.tipus AS tipus
+        FROM Moviment m
+        JOIN Categoria c ON c.id = m.categoria_id
+        ORDER BY m.data DESC, m.id DESC
+        """
+    )
+    return list(cursor.fetchall())
+
+
+def obtenir_moviment_per_id(
+    moviment_id: int, connexio: sqlite3.Connection | None = None
+) -> sqlite3.Row | None:
+    """Retorna un moviment pel seu identificador, o None si no existeix."""
+    connexio_local = connexio or obtenir_connexio()
+    cursor = connexio_local.execute(
+        """
+        SELECT
+            m.id,
+            m.concepte,
+            m.import_centims,
+            m.data,
+            m.categoria_id,
+            c.nom AS categoria_nom,
+            c.tipus AS tipus
+        FROM Moviment m
+        JOIN Categoria c ON c.id = m.categoria_id
+        WHERE m.id = ?
+        """,
+        (moviment_id,),
+    )
+    return cursor.fetchone()
