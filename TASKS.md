@@ -252,7 +252,7 @@ Implementar la recuperació dels moviments econòmics emmagatzemats i de les cat
 - Les consultes sense resultats es gestionen correctament.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.07 — Implementar el càlcul del resum econòmic
+### [x] T1.07 — Implementar el càlcul del resum econòmic
 
 **Descripció:**
 
