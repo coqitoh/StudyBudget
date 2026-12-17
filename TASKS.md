@@ -648,8 +648,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Una base antiga temporal conserva moviments i categories després de dues inicialitzacions; una aportació òrfena és rebutjada.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.01 ampliacio de la base de dades`
-
 ### [x] T2.02 — Validacio dels filtres
 
 **Dependències:**
@@ -671,8 +669,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Proves unitàries de valors vàlids, absents, incompatibles i invàlids, inclosos identificadors fora de rang.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.02 validacio dels filtres`
 
 ### [ ] T2.03 — Consulta filtrada de moviments
 
@@ -696,8 +692,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Els filtres individuals i combinats retornen exactament la intersecció esperada, sense modificar dades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.03 consulta filtrada de moviments`
-
 ### [ ] T2.04 — Interficie de filtratge
 
 **Dependències:**
@@ -719,8 +713,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Proves HTTP dels filtres i totals globals; controls i restabliment verificats al navegador quan calgui.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.04 interficie de filtratge`
 
 ### [ ] T2.05 — Calcul del resum mensual
 
@@ -744,8 +736,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Els totals exclouen altres mesos, admeten saldo negatiu i són zero en mesos buits.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.05 calcul del resum mensual`
-
 ### [ ] T2.06 — Interficie del resum mensual
 
 **Dependències:**
@@ -767,8 +757,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - El resum mostra el mes correcte, els tres totals i els errors especificats.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.06 interficie del resum mensual`
 
 ### [ ] T2.07 — Grafic de despeses
 
@@ -792,8 +780,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - No inclou ingressos ni categories sense despesa; mostra alternativa textual i missatge buit.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.07 grafic de despeses`
-
 ### [ ] T2.08 — Persistencia dels pressupostos
 
 **Dependències:**
@@ -815,8 +801,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Un pressupost per mes, imports exactes i cap canvi davant dades invàlides.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.08 persistencia dels pressupostos`
 
 ### [ ] T2.09 — Formulari de pressupost
 
@@ -840,8 +824,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - El formulari crea i actualitza el pressupost, conserva camps vàlids i cancel·la sense canvis.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.09 formulari de pressupost`
-
 ### [ ] T2.10 — Estat i avisos del pressupost
 
 **Dependències:**
@@ -863,8 +845,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Es verifiquen absència, despesa inferior, igual i superior al límit, i actualització després de CRUD.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.10 estat i avisos del pressupost`
 
 ### [ ] T2.11 — Creacio i consulta d objectius
 
@@ -888,8 +868,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Creació vàlida amb 303 i confirmació; errors 400 sense canvis; llista ordenada i cancel·lació correcta.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.11 creacio i consulta d objectius`
-
 ### [ ] T2.12 — Edicio d objectius
 
 **Dependències:**
@@ -911,8 +889,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Edició correcta amb 303, errors 400, recursos inexistents 404 i aportacions intactes.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.12 edicio d objectius`
 
 ### [ ] T2.13 — Eliminacio d objectius
 
@@ -936,8 +912,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Només desapareixen l’objectiu seleccionat i les seves aportacions; GET i cancel·lació no modifiquen dades; 404 quan correspon.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.13 eliminacio d objectius`
-
 ### [ ] T2.14 — Registre i consulta d aportacions
 
 **Dependències:**
@@ -959,8 +933,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Aportacions vinculades al seu objectiu, errors 400/404, cancel·lació i confirmació 303; cap canvi en moviments.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.14 registre i consulta d aportacions`
 
 ### [ ] T2.15 — Eliminacio d aportacions
 
@@ -984,8 +956,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Només s’elimina l’aportació seleccionada; recursos inexistents o incompatibles donen 404; cancel·lació conserva dades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.15 eliminacio d aportacions`
-
 ### [ ] T2.16 — Progres dels objectius d estalvi
 
 **Dependències:**
@@ -1007,8 +977,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Proves de zero, progrés parcial, 100%, superació, precisió i independència del saldo; alternativa textual.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `feat: T2.16 progres dels objectius d estalvi`
 
 ### [ ] T2.17 — Exportacio CSV
 
@@ -1032,8 +1000,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - CSV llegible amb mòdul csv, capçalera exacta, imports i dates correctes, exportació buida i errors de filtre 400; dades originals intactes.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `feat: T2.17 exportacio csv`
-
 ### [ ] T2.18 — Disseny i accessibilitat
 
 **Dependències:**
@@ -1055,8 +1021,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Comprovacions manuals documentades, sense desbordament de pàgina ni informació dependent només del color; regressió correcta.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `style: T2.18 disseny i accessibilitat`
 
 ### [ ] T2.19 — Integritat persistencia i regressio
 
@@ -1080,8 +1044,6 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Les 84 proves de referència i les noves passen; qualsevol adaptació queda justificada sense relaxar criteris; integritat i persistència verificades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-**Commit proposat:** `test: T2.19 integritat persistencia i regressio`
-
 ### [ ] T2.20 — Validacio i tancament de l increment 2
 
 **Dependències:**
@@ -1103,5 +1065,3 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Tots els criteris de 5.14 satisfets; aprovació explícita abans de modificar l’estat i l’historial de SPECIFICATIONS.md; cap verificació pendent declarada superada.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
-
-**Commit proposat:** `docs: T2.20 validacio i tancament de l increment 2`
