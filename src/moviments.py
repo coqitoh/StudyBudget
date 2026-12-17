@@ -97,3 +97,16 @@ def actualitzar_moviment(
     )
     connexio_local.commit()
     return True
+
+
+def eliminar_moviment(
+    moviment_id: int, connexio: sqlite3.Connection | None = None
+) -> bool:
+    """Elimina un moviment existent. Retorna False si no existeix."""
+    connexio_local = connexio or obtenir_connexio()
+    cursor = connexio_local.execute(
+        "DELETE FROM Moviment WHERE id = ?",
+        (moviment_id,),
+    )
+    connexio_local.commit()
+    return cursor.rowcount > 0

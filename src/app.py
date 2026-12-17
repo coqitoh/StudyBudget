@@ -6,6 +6,7 @@ from src.db import init_app as init_db_app, obtenir_connexio
 from src.moviments import (
     actualitzar_moviment,
     crear_moviment,
+    eliminar_moviment,
     llistar_moviments,
     obtenir_moviment_per_id,
 )
@@ -78,15 +79,22 @@ def create_app(test_config: dict | None = None) -> Flask:
             status,
         )
 
-    def _valors_formulari(moviment=None) -> dict[str, str]:
-        if moviment is None:
-            return {}
+    def _valors_formulari(moviment) -> dict[str, str]:
         return {
             "tipus": moviment["tipus"],
             "concepte": moviment["concepte"],
             "import": formatar_import_centims(moviment["import_centims"]).replace(" €", "").replace(",", "."),
             "categoria_id": str(moviment["categoria_id"]),
             "data": moviment["data"],
+        }
+
+    def _dades_formulari() -> dict[str, str]:
+        return {
+            "tipus": request.form.get("tipus", "").strip(),
+            "concepte": request.form.get("concepte", ""),
+            "import": request.form.get("import", ""),
+            "categoria_id": request.form.get("categoria_id", "").strip(),
+            "data": request.form.get("data", "").strip(),
         }
 
     @app.get("/moviments/nou")
@@ -96,13 +104,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.post("/moviments/nou")
     def registrar_moviment():
         connexio = obtenir_connexio()
-        valors = {
-            "tipus": request.form.get("tipus", "").strip(),
-            "concepte": request.form.get("concepte", ""),
-            "import": request.form.get("import", ""),
-            "categoria_id": request.form.get("categoria_id", "").strip(),
-            "data": request.form.get("data", "").strip(),
-        }
+        valors = _dades_formulari()
         try:
             crear_moviment(valors, connexio)
         except ErrorValidacio as exc:
@@ -131,13 +133,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         if moviment is None:
             abort(404)
 
-        valors = {
-            "tipus": request.form.get("tipus", "").strip(),
-            "concepte": request.form.get("concepte", ""),
-            "import": request.form.get("import", ""),
-            "categoria_id": request.form.get("categoria_id", "").strip(),
-            "data": request.form.get("data", "").strip(),
-        }
+        valors = _dades_formulari()
         try:
             actualitzar_moviment(moviment_id, valors, connexio)
         except ErrorValidacio as exc:
@@ -151,6 +147,25 @@ def create_app(test_config: dict | None = None) -> Flask:
 
         return redirect(
             url_for("pagina_principal", missatge="Moviment modificat correctament."), code=303
+        )
+
+    @app.get("/moviments/<int:moviment_id>/eliminar")
+    def confirmar_eliminacio_moviment(moviment_id: int):
+        moviment = obtenir_moviment_per_id(moviment_id, obtenir_connexio())
+        if moviment is None:
+            abort(404)
+        return render_template("eliminar_moviment.html", moviment=moviment)
+
+    @app.post("/moviments/<int:moviment_id>/eliminar")
+    def eliminar_moviment_ruta(moviment_id: int):
+        connexio = obtenir_connexio()
+        moviment = obtenir_moviment_per_id(moviment_id, connexio)
+        if moviment is None:
+            abort(404)
+
+        eliminar_moviment(moviment_id, connexio)
+        return redirect(
+            url_for("pagina_principal", missatge="Moviment eliminat correctament."), code=303
         )
 
     return app

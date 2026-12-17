@@ -445,7 +445,7 @@ Permetre consultar i modificar les dades d'un moviment econòmic existent.
 - El resum econòmic s'actualitza correctament.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.12 — Implementar l'eliminació de moviments
+### [x] T1.12 — Implementar l'eliminació de moviments
 
 **Descripció:**
 

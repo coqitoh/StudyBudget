@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block titol %}Eliminar moviment - StudyBudget{% endblock %}
+
+{% block contingut %}
+<section aria-labelledby="titol-eliminar-moviment">
+  <h2 id="titol-eliminar-moviment">Eliminar moviment</h2>
+  <p>Vols eliminar el moviment {{ moviment["id"] }}?</p>
+  <p>
+    {{ "Ingrés" if moviment["tipus"] == "INGRES" else "Despesa" }}:
+    {{ moviment["concepte"] }} — {{ moviment["categoria_nom"] }} —
+    {{ moviment["data"] }}
+  </p>
+
+  <form method="post" action="{{ url_for('eliminar_moviment_ruta', moviment_id=moviment['id']) }}">
+    <button type="submit">Confirmar eliminació</button>
+    <a href="{{ url_for('pagina_principal') }}">Cancel·lar</a>
+  </form>
+</section>
+{% endblock %}
