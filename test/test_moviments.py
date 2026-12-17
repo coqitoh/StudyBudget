@@ -185,3 +185,144 @@ def test_obtenir_moviment_per_id_i_inexistent(tmp_path: Path):
     assert moviment["tipus"] == "INGRES"
     assert moviment["categoria_nom"] == "Beca"
     assert inexistent is None
+
+
+def _id_categoria(app, tipus: str, nom: str) -> int:
+    with app.app_context():
+        categoria = next(
+            c for c in llistar_categories_per_tipus(tipus) if c["nom"] == nom
+        )
+        return int(categoria["id"])
+
+
+def _crear_moviment(app, tipus: str, nom_categoria: str, concepte: str, import_text: str, data: str) -> int:
+    dades = _dades_moviment(app, tipus, nom_categoria, concepte, import_text, data)
+    with app.app_context():
+        return crear_moviment(dades, obtenir_connexio())
+
+
+def _estat_moviments(connexio):
+    return [
+        dict(fila)
+        for fila in connexio.execute(
+            """
+            SELECT id, concepte, import_centims, data, categoria_id
+            FROM Moviment
+            ORDER BY id
+            """
+        ).fetchall()
+    ]
+
+
+def test_llistar_moviments_sense_filtres_equival_a_actual(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    _crear_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-12-10")
+    _crear_moviment(app, "DESPESA", "Transport", "Metro", "1,50", "2026-12-15")
+    _crear_moviment(app, "INGRES", "Beca", "Beca", "250.00", "2026-11-20")
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        sense_filtres = llistar_moviments(connexio)
+        amb_none = llistar_moviments(
+            connexio, {"mes": None, "tipus": None, "categoria_id": None}
+        )
+        amb_buit = llistar_moviments(connexio, {})
+
+    assert [m["id"] for m in sense_filtres] == [m["id"] for m in amb_none]
+    assert [m["id"] for m in sense_filtres] == [m["id"] for m in amb_buit]
+
+
+def test_llistar_moviments_filtre_mes_gs53(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    id_novembre = _crear_moviment(app, "DESPESA", "Menjar", "Dinar novembre", "8,50", "2026-11-30")
+    id_desembre_1 = _crear_moviment(app, "DESPESA", "Transport", "Metro", "1,50", "2026-12-01")
+    id_desembre_2 = _crear_moviment(app, "INGRES", "Beca", "Beca", "250.00", "2026-12-20")
+
+    with app.app_context():
+        moviments = llistar_moviments(obtenir_connexio(), {"mes": "2026-12"})
+
+    assert [m["id"] for m in moviments] == [id_desembre_2, id_desembre_1]
+    assert all(m["data"].startswith("2026-12") for m in moviments)
+    assert id_novembre not in [m["id"] for m in moviments]
+
+
+def test_llistar_moviments_filtre_tipus_gs54(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    id_ingres = _crear_moviment(app, "INGRES", "Beca", "Beca", "250.00", "2026-12-10")
+    id_despesa = _crear_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-12-10")
+
+    with app.app_context():
+        moviments = llistar_moviments(obtenir_connexio(), {"tipus": "DESPESA"})
+
+    assert [m["id"] for m in moviments] == [id_despesa]
+    assert moviments[0]["tipus"] == "DESPESA"
+    assert id_ingres not in [m["id"] for m in moviments]
+
+
+def test_llistar_moviments_filtre_categoria_gs55(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    id_menjar = _crear_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-12-10")
+    _crear_moviment(app, "DESPESA", "Transport", "Metro", "1,50", "2026-12-10")
+    categoria_menjar = _id_categoria(app, "DESPESA", "Menjar")
+
+    with app.app_context():
+        moviments = llistar_moviments(
+            obtenir_connexio(), {"categoria_id": categoria_menjar}
+        )
+
+    assert [m["id"] for m in moviments] == [id_menjar]
+    assert all(m["categoria_nom"] == "Menjar" for m in moviments)
+
+
+def test_llistar_moviments_filtre_combinat_gs56(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    categoria_menjar = _id_categoria(app, "DESPESA", "Menjar")
+    _crear_moviment(app, "DESPESA", "Menjar", "Menjar novembre", "5,00", "2026-11-15")
+    id_desembre_antic = _crear_moviment(app, "DESPESA", "Menjar", "Menjar desembre 1", "6,00", "2026-12-10")
+    id_desembre_nou = _crear_moviment(app, "DESPESA", "Menjar", "Menjar desembre 2", "7,00", "2026-12-10")
+    _crear_moviment(app, "DESPESA", "Transport", "Transport desembre", "1,50", "2026-12-10")
+    _crear_moviment(app, "INGRES", "Beca", "Beca desembre", "100,00", "2026-12-10")
+
+    with app.app_context():
+        moviments = llistar_moviments(
+            obtenir_connexio(),
+            {"mes": "2026-12", "tipus": "DESPESA", "categoria_id": categoria_menjar},
+        )
+
+    assert [m["id"] for m in moviments] == [id_desembre_nou, id_desembre_antic]
+    assert [m["concepte"] for m in moviments] == ["Menjar desembre 2", "Menjar desembre 1"]
+    assert all(m["data"].startswith("2026-12") for m in moviments)
+    assert all(m["tipus"] == "DESPESA" for m in moviments)
+    assert all(m["categoria_nom"] == "Menjar" for m in moviments)
+
+
+def test_llistar_moviments_filtre_sense_resultats(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    _crear_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-11-10")
+
+    with app.app_context():
+        moviments = llistar_moviments(obtenir_connexio(), {"mes": "2026-12"})
+
+    assert moviments == []
+
+
+def test_llistar_moviments_filtre_no_modifica_dades(tmp_path: Path):
+    app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "test.db")})
+    categoria_menjar = _id_categoria(app, "DESPESA", "Menjar")
+    _crear_moviment(app, "DESPESA", "Menjar", "Dinar", "8,50", "2026-12-10")
+    _crear_moviment(app, "DESPESA", "Transport", "Metro", "1,50", "2026-12-11")
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        abans = _estat_moviments(connexio)
+        total_abans = connexio.execute("SELECT COUNT(*) AS total FROM Moviment").fetchone()["total"]
+        resultat = llistar_moviments(
+            connexio,
+            {"mes": "2026-12", "tipus": "DESPESA", "categoria_id": categoria_menjar},
+        )
+        despres = _estat_moviments(connexio)
+        total_despres = connexio.execute("SELECT COUNT(*) AS total FROM Moviment").fetchone()["total"]
+
+    assert len(resultat) == 1
+    assert abans == despres
+    assert total_abans == total_despres == 2

@@ -670,7 +670,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Proves unitàries de valors vàlids, absents, incompatibles i invàlids, inclosos identificadors fora de rang.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.03 — Consulta filtrada de moviments
+### [x] T2.03 — Consulta filtrada de moviments
 
 **Dependències:**
 

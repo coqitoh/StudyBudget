@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Mapping
 from typing import Any
 
 from src.db import obtenir_connexio
@@ -27,11 +28,33 @@ def crear_moviment(dades: dict[str, Any], connexio: sqlite3.Connection | None = 
     return int(cursor.lastrowid)
 
 
-def llistar_moviments(connexio: sqlite3.Connection | None = None) -> list[sqlite3.Row]:
-    """Retorna tots els moviments amb la categoria associada, ordenats per data i id desc."""
+def llistar_moviments(
+    connexio: sqlite3.Connection | None = None,
+    filtres: Mapping[str, Any] | None = None,
+) -> list[sqlite3.Row]:
+    """Retorna moviments amb la categoria associada, ordenats per data i id desc."""
     connexio_local = connexio or obtenir_connexio()
-    cursor = connexio_local.execute(
-        """
+    condicions: list[str] = []
+    parametres: list[Any] = []
+    filtres_actius = filtres or {}
+
+    mes = filtres_actius.get("mes")
+    if mes is not None:
+        condicions.append("substr(m.data, 1, 7) = ?")
+        parametres.append(mes)
+
+    tipus = filtres_actius.get("tipus")
+    if tipus is not None:
+        condicions.append("c.tipus = ?")
+        parametres.append(tipus)
+
+    categoria_id = filtres_actius.get("categoria_id")
+    if categoria_id is not None:
+        condicions.append("m.categoria_id = ?")
+        parametres.append(categoria_id)
+
+    clausula_where = f"WHERE {' AND '.join(condicions)}" if condicions else ""
+    consulta = f"""
         SELECT
             m.id,
             m.concepte,
@@ -42,9 +65,10 @@ def llistar_moviments(connexio: sqlite3.Connection | None = None) -> list[sqlite
             c.tipus AS tipus
         FROM Moviment m
         JOIN Categoria c ON c.id = m.categoria_id
+        {clausula_where}
         ORDER BY m.data DESC, m.id DESC
-        """
-    )
+    """
+    cursor = connexio_local.execute(consulta, parametres)
     return list(cursor.fetchall())
 
 
