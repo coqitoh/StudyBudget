@@ -144,7 +144,7 @@ Implementar la creació automàtica i la consulta de les categories inicials del
 - Les categories es poden consultar per tipus i identificador.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.04 — Implementar la validació de moviments
+### [x] T1.04 — Implementar la validació de moviments
 
 **Descripció:**
 
