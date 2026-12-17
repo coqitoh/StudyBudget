@@ -33,4 +33,27 @@ def create_app(test_config: dict | None = None) -> Flask:
             formatar_import_centims=formatar_import_centims,
         )
 
+    @app.get("/moviments/nou")
+    def formulari_nou_moviment():
+        connexio = obtenir_connexio()
+        files = connexio.execute(
+            "SELECT id, nom, tipus FROM Categoria ORDER BY id"
+        ).fetchall()
+        categories = [
+            {"id": fila["id"], "nom": fila["nom"], "tipus": fila["tipus"]} for fila in files
+        ]
+        categories_per_tipus = {
+            "DESPESA": [c for c in categories if c["tipus"] == "DESPESA"],
+            "INGRES": [c for c in categories if c["tipus"] == "INGRES"],
+        }
+        tipus_seleccionat = "DESPESA"
+        return render_template(
+            "nou_moviment.html",
+            categories=categories_per_tipus[tipus_seleccionat],
+            categories_per_tipus=categories_per_tipus,
+            tipus_seleccionat=tipus_seleccionat,
+            valors={},
+            errors={},
+        )
+
     return app

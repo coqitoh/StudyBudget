@@ -325,7 +325,7 @@ Crear la pàgina principal de StudyBudget amb el resum econòmic i el llistat de
 - La informació introduïda per l'usuari es representa de manera segura.
 - Totes les proves finalitzen correctament.
 
-### [ ] T1.09 — Implementar el formulari de registre
+### [x] T1.09 — Implementar el formulari de registre
 
 **Descripció:**
 
