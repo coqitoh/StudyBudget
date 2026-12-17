@@ -626,7 +626,7 @@ Ampliar StudyBudget amb filtres, resum mensual, gràfics, pressupostos, objectiu
 
 Prerequisit: increment 1 completat i validat per l'equip. Les referències parcials a escenaris indiquen proves unitàries o de persistència; els escenaris complets es verifiquen quan existeix la interfície corresponent. Cada tasca requereix pytest complet, revisió de canvis i un commit independent. Les revisions conjuntes es fan després de T2.05, T2.10, T2.15 i T2.20. No es marca una tasca com a completada si hi ha comprovacions aplicables pendents.
 
-### [ ] T2.01 — Ampliacio de la base de dades
+### [x] T2.01 — Ampliacio de la base de dades
 
 **Dependències:**
 

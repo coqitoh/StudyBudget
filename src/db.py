@@ -58,6 +58,36 @@ def inicialitzar_base_de_dades(connexio: sqlite3.Connection | None = None) -> No
             categoria_id INTEGER NOT NULL,
             FOREIGN KEY (categoria_id) REFERENCES Categoria(id)
         );
+
+        CREATE TABLE IF NOT EXISTS Pressupost (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            mes TEXT NOT NULL UNIQUE CHECK (
+                mes GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]'
+                AND substr(mes, 1, 4) BETWEEN '0001' AND '9999'
+                AND substr(mes, 6, 2) BETWEEN '01' AND '12'
+            ),
+            limit_centims INTEGER NOT NULL CHECK (limit_centims BETWEEN 1 AND 99999999)
+        );
+
+        CREATE TABLE IF NOT EXISTS ObjectiuEstalvi (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nom TEXT NOT NULL CHECK (length(trim(nom)) BETWEEN 1 AND 100),
+            import_objectiu_centims INTEGER NOT NULL CHECK (
+                import_objectiu_centims BETWEEN 1 AND 99999999
+            )
+        );
+
+        CREATE TABLE IF NOT EXISTS Aportacio (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            objectiu_id INTEGER NOT NULL,
+            import_centims INTEGER NOT NULL CHECK (import_centims BETWEEN 1 AND 99999999),
+            data TEXT NOT NULL CHECK (
+                data GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+                AND substr(data, 1, 4) BETWEEN '0001' AND '9999'
+                AND date(data) = data
+            ),
+            FOREIGN KEY (objectiu_id) REFERENCES ObjectiuEstalvi(id) ON DELETE CASCADE
+        );
         """
     )
     connexio_local.commit()
