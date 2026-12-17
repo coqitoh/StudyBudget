@@ -614,30 +614,494 @@ Verificar el compliment complet de l'especificació de l'increment 1 abans de co
 
 ## Increment 2 — Planificació i anàlisi econòmica
 
-Estat: planificat, pendent d'especificació detallada.
+Versió de l'especificació: 2.0.
+
+Estat: pendent de desenvolupament.
 
 ### Objectiu
 
-Ampliar les funcionalitats del primer increment per facilitar l'anàlisi econòmica, la planificació pressupostària i la gestió dels objectius d'estalvi.
-
-### Funcionalitats previstes
-
-- Filtratge de moviments per mes, tipus i categoria.
-- Resum econòmic mensual.
-- Gràfics de distribució de despeses.
-- Configuració del pressupost mensual.
-- Avisos de superació del pressupost.
-- Gestió d'objectius d'estalvi.
-- Registre d'aportacions als objectius.
-- Consulta del progrés d'estalvi.
-- Exportació de moviments a CSV.
-- Ampliació de les proves automatitzades.
-- Millora de la interfície web.
+Ampliar StudyBudget amb filtres, resum mensual, gràfics, pressupostos, objectius d'estalvi, aportacions i exportació CSV, conservant les funcionalitats i dades de l'increment 1.
 
 ### Tasques d'Execució
 
-Les tasques del segon increment es definiran després de completar i validar l'increment 1.
+Prerequisit: increment 1 completat i validat per l'equip. Les referències parcials a escenaris indiquen proves unitàries o de persistència; els escenaris complets es verifiquen quan existeix la interfície corresponent. Cada tasca requereix pytest complet, revisió de canvis i un commit independent. Les revisions conjuntes es fan després de T2.05, T2.10, T2.15 i T2.20. No es marca una tasca com a completada si hi ha comprovacions aplicables pendents.
 
-Abans de començar el desenvolupament de l'increment 2, l'equip haurà d'actualitzar SPECIFICATIONS.md amb les noves històries d'usuari, els requisits SOPHIST, els models Mermaid i els escenaris Gherkin.
+### [ ] T2.01 — Ampliacio de la base de dades
 
-Posteriorment, es definiran les tasques atòmiques corresponents amb les seves dependències, traçabilitat i criteris de finalització.
+**Dependències:**
+
+- T1.15.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-07, US-12, US-14, US-15.
+- Requisits: RF-39; RNF-04, RNF-17.
+- Escenaris i verificacions: GS-51, GS-93, GS-97; VT-09.
+
+**Accions:**
+
+- Crear les tres entitats segons el model Mermaid, amb restriccions i claus foranes; inicialitzar de manera idempotent sense recrear taules antigues.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Una base antiga temporal conserva moviments i categories després de dues inicialitzacions; una aportació òrfena és rebutjada.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.01 ampliacio de la base de dades`
+
+### [ ] T2.02 — Validacio dels filtres
+
+**Dependències:**
+
+- T2.01.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-09, US-10, US-12, US-13, US-17.
+- Requisits: RF-45, RF-51; RNF-05, RNF-06.
+- Escenaris i verificacions: GS-57, GS-63 (validació unitària).
+
+**Accions:**
+
+- Implementar validació reutilitzable de mes gregorià YYYY-MM, tipus i categoria existent i compatible; distingir mes absent de mes explícit invàlid segons el contracte.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Proves unitàries de valors vàlids, absents, incompatibles i invàlids, inclosos identificadors fora de rang.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.02 validacio dels filtres`
+
+### [ ] T2.03 — Consulta filtrada de moviments
+
+**Dependències:**
+
+- T2.02.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-09.
+- Requisits: RF-41 a RF-44; RNF-05.
+- Escenaris i verificacions: GS-53 a GS-56 (persistència).
+
+**Accions:**
+
+- Ampliar la consulta de moviments amb filtres opcionals combinats mitjançant SQL parametritzat i ordre RN-09.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Els filtres individuals i combinats retornen exactament la intersecció esperada, sense modificar dades.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.03 consulta filtrada de moviments`
+
+### [ ] T2.04 — Interficie de filtratge
+
+**Dependències:**
+
+- T2.03.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-09, US-06.
+- Requisits: RF-40 a RF-47, RF-34.
+- Escenaris i verificacions: GS-52 a GS-59, GS-100.
+
+**Accions:**
+
+- Integrar els filtres a GET /, conservar seleccions, mostrar errors HTTP 400, restabliment i missatge buit; mantenir totals globals.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Proves HTTP dels filtres i totals globals; controls i restabliment verificats al navegador quan calgui.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.04 interficie de filtratge`
+
+### [ ] T2.05 — Calcul del resum mensual
+
+**Dependències:**
+
+- T2.04.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-10.
+- Requisits: RF-49, RF-50; RNF-16.
+- Escenaris i verificacions: GS-61, GS-62 (càlcul).
+
+**Accions:**
+
+- Implementar agregacions mensuals d’ingressos, despeses i saldo en cèntims.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Els totals exclouen altres mesos, admeten saldo negatiu i són zero en mesos buits.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.05 calcul del resum mensual`
+
+### [ ] T2.06 — Interficie del resum mensual
+
+**Dependències:**
+
+- T2.05.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-10.
+- Requisits: RF-48 a RF-51.
+- Escenaris i verificacions: GS-60 a GS-63.
+
+**Accions:**
+
+- Implementar GET /resum, selector de mes, mes local actual per defecte, totals i error HTTP 400; afegir navegació.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- El resum mostra el mes correcte, els tres totals i els errors especificats.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.06 interficie del resum mensual`
+
+### [ ] T2.07 — Grafic de despeses
+
+**Dependències:**
+
+- T2.06.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-11.
+- Requisits: RF-52 a RF-54; RNF-18.
+- Escenaris i verificacions: GS-64 a GS-66; GS-94 (gràfic).
+
+**Accions:**
+
+- Agrupar despeses del mes per categoria i representar barres amb nom, import i percentatge segons RN-17, sense dependències externes.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- No inclou ingressos ni categories sense despesa; mostra alternativa textual i missatge buit.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.07 grafic de despeses`
+
+### [ ] T2.08 — Persistencia dels pressupostos
+
+**Dependències:**
+
+- T2.07.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-12.
+- Requisits: RF-55 a RF-57; RNF-16, RNF-20.
+- Escenaris i verificacions: GS-67 a GS-69 (persistència i validació).
+
+**Accions:**
+
+- Implementar consulta per mes, validació del límit i desament transaccional amb creació o actualització exclusiva del mes.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Un pressupost per mes, imports exactes i cap canvi davant dades invàlides.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.08 persistencia dels pressupostos`
+
+### [ ] T2.09 — Formulari de pressupost
+
+**Dependències:**
+
+- T2.08.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-12.
+- Requisits: RF-51, RF-55 a RF-57, RF-73, RF-80.
+- Escenaris i verificacions: GS-67 a GS-69; GS-85, GS-92 (pressupost).
+
+**Accions:**
+
+- Implementar GET i POST /pressupost, formulari preemplenat, errors de camp, cancel·lació i redirecció 303 al resum del mes amb confirmació.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- El formulari crea i actualitza el pressupost, conserva camps vàlids i cancel·la sense canvis.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.09 formulari de pressupost`
+
+### [ ] T2.10 — Estat i avisos del pressupost
+
+**Dependències:**
+
+- T2.09.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-10, US-11, US-13.
+- Requisits: RF-58 a RF-62.
+- Escenaris i verificacions: GS-70 a GS-74.
+
+**Accions:**
+
+- Integrar al resum el límit, despesa, restant i estats segons RN-13; recalcular totals, gràfic i pressupost després de canvis de moviments.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Es verifiquen absència, despesa inferior, igual i superior al límit, i actualització després de CRUD.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.10 estat i avisos del pressupost`
+
+### [ ] T2.11 — Creacio i consulta d objectius
+
+**Dependències:**
+
+- T2.10.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-14, US-16.
+- Requisits: RF-63 a RF-65, RF-73, RF-80.
+- Escenaris i verificacions: GS-75 a GS-77; GS-85, GS-92 (creació).
+
+**Accions:**
+
+- Implementar persistència, validació, llista i formulari de creació; mostrar imports i progrés inicial zero, ordre i missatge buit.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Creació vàlida amb 303 i confirmació; errors 400 sense canvis; llista ordenada i cancel·lació correcta.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.11 creacio i consulta d objectius`
+
+### [ ] T2.12 — Edicio d objectius
+
+**Dependències:**
+
+- T2.11.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-14.
+- Requisits: RF-64, RF-66, RF-72, RF-73, RF-80.
+- Escenaris i verificacions: GS-76, GS-78; GS-84, GS-85, GS-92 (edició).
+
+**Accions:**
+
+- Implementar detall bàsic i formulari preemplenat, actualització de nom i import preservant identificador i aportacions, errors i cancel·lació.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Edició correcta amb 303, errors 400, recursos inexistents 404 i aportacions intactes.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.12 edicio d objectius`
+
+### [ ] T2.13 — Eliminacio d objectius
+
+**Dependències:**
+
+- T2.12.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-14, US-15.
+- Requisits: RF-67, RF-72, RF-73, RF-80; RNF-20.
+- Escenaris i verificacions: GS-79; GS-84, GS-85, GS-92 (eliminació objectiu).
+
+**Accions:**
+
+- Implementar confirmació explícita que informa de les aportacions associades i eliminació transaccional per POST.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Només desapareixen l’objectiu seleccionat i les seves aportacions; GET i cancel·lació no modifiquen dades; 404 quan correspon.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.13 eliminacio d objectius`
+
+### [ ] T2.14 — Registre i consulta d aportacions
+
+**Dependències:**
+
+- T2.13.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-15.
+- Requisits: RF-68 a RF-70, RF-72, RF-73, RF-80.
+- Escenaris i verificacions: GS-80 a GS-82; GS-84, GS-85, GS-92 (registre).
+
+**Accions:**
+
+- Implementar persistència i formulari d’aportació amb import i data, validació i llista al detall amb ordre i missatge buit.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Aportacions vinculades al seu objectiu, errors 400/404, cancel·lació i confirmació 303; cap canvi en moviments.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.14 registre i consulta d aportacions`
+
+### [ ] T2.15 — Eliminacio d aportacions
+
+**Dependències:**
+
+- T2.14.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-15.
+- Requisits: RF-71 a RF-73, RF-80; RNF-20.
+- Escenaris i verificacions: GS-83 a GS-85, GS-92 (eliminació aportació).
+
+**Accions:**
+
+- Implementar confirmació i POST d’eliminació, comprovant pertinença a l’objectiu i existència dels recursos.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Només s’elimina l’aportació seleccionada; recursos inexistents o incompatibles donen 404; cancel·lació conserva dades.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.15 eliminacio d aportacions`
+
+### [ ] T2.16 — Progres dels objectius d estalvi
+
+**Dependències:**
+
+- T2.15.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-15, US-16.
+- Requisits: RF-65, RF-74 a RF-76; RNF-16, RNF-18.
+- Escenaris i verificacions: GS-77, GS-86 a GS-88, GS-94, GS-99.
+
+**Accions:**
+
+- Calcular estalvi i percentatge segons RN-15, integrar llista i detall, barra limitada al 100% i percentatge real, recalcular després de canvis.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Proves de zero, progrés parcial, 100%, superació, precisió i independència del saldo; alternativa textual.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.16 progres dels objectius d estalvi`
+
+### [ ] T2.17 — Exportacio CSV
+
+**Dependències:**
+
+- T2.16.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-17.
+- Requisits: RF-45, RF-78, RF-79; RNF-19.
+- Escenaris i verificacions: GS-90, GS-91, GS-95.
+
+**Accions:**
+
+- Implementar GET /moviments/exportar reutilitzant filtres i ordre; aplicar contracte CSV, BOM, escapament i protecció de fórmules; enllaç amb filtres actius.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- CSV llegible amb mòdul csv, capçalera exacta, imports i dates correctes, exportació buida i errors de filtre 400; dades originals intactes.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `feat: T2.17 exportacio csv`
+
+### [ ] T2.18 — Disseny i accessibilitat
+
+**Dependències:**
+
+- T2.17.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-08 a US-17.
+- Requisits: RNF-03, RNF-09 a RNF-11, RNF-18.
+- Escenaris i verificacions: GS-94, GS-98; VT-10.
+
+**Accions:**
+
+- Unificar navegació, formularis, gràfics, taules i estats amb el disseny existent; verificar etiquetes, focus, teclat i amplades 360/768/1440.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Comprovacions manuals documentades, sense desbordament de pàgina ni informació dependent només del color; regressió correcta.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `style: T2.18 disseny i accessibilitat`
+
+### [ ] T2.19 — Integritat persistencia i regressio
+
+**Dependències:**
+
+- T2.18.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-07, US-09 a US-17.
+- Requisits: RF-77; RNF-04 a RNF-08, RNF-14 a RNF-20.
+- Escenaris i verificacions: GS-89, GS-93 a GS-97, GS-99, GS-100; VT-08, VT-09, VT-11.
+
+**Accions:**
+
+- Verificar persistència després de reiniciar, migració, transaccions, GET sense canvis, SQL parametritzat, escapament HTML, precisió, CSV i aïllament de proves; completar proves mancants.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Les 84 proves de referència i les noves passen; qualsevol adaptació queda justificada sense relaxar criteris; integritat i persistència verificades.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `test: T2.19 integritat persistencia i regressio`
+
+### [ ] T2.20 — Validacio i tancament de l increment 2
+
+**Dependències:**
+
+- T2.19.
+
+**Traçabilitat:**
+
+- Històries d'usuari: US-01 a US-17.
+- Requisits: RF-01 a RF-80; RNF-01 a RNF-20.
+- Escenaris i verificacions: GS-01 a GS-100; VT-01 a VT-12.
+
+**Accions:**
+
+- Revisar traçabilitat, Mermaid, historial Git, execució al Dev Container, proves i comprovacions manuals; documentar resultats reals i sol·licitar aprovació de l’equip abans de tancar.
+- Crear o ampliar les proves automatitzades aplicables i executar tota la suite pytest.
+
+**Criteris de finalització:**
+
+- Tots els criteris de 5.14 satisfets; aprovació explícita abans de modificar l’estat i l’historial de SPECIFICATIONS.md; cap verificació pendent declarada superada.
+- Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Commit proposat:** `docs: T2.20 validacio i tancament de l increment 2`
