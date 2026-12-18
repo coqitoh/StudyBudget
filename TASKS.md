@@ -1000,7 +1000,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - CSV llegible amb mòdul csv, capçalera exacta, imports i dates correctes, exportació buida i errors de filtre 400; dades originals intactes.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [/] T2.18 — Disseny i accessibilitat
+### [x] T2.18 — Disseny i accessibilitat
 
 **Dependències:**
 
