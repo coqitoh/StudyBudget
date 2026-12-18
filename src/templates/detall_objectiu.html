@@ -20,6 +20,12 @@
   <p>Import objectiu: <strong>{{ formatar_import_centims(objectiu["import_objectiu_centims"]) }}</strong></p>
   <p>Estalvi acumulat: <strong>{{ formatar_import_centims(objectiu["estalvi_centims"]) }}</strong></p>
   <p>Progrés: <strong>{{ objectiu["percentatge"] }}%</strong></p>
+  <div class="grafic-despeses">
+    <p class="sr-only">Progrés de l'objectiu {{ objectiu["nom"] }}: {{ objectiu["percentatge"] }}%</p>
+    <div class="barra-pista" role="img" aria-label="Barra de progrés de {{ objectiu['nom'] }}: {{ objectiu['percentatge'] }}%">
+      <div class="barra-ompliment" style="width: {{ 100 if objectiu['percentatge'] > 100 else objectiu['percentatge'] }}%"></div>
+    </div>
+  </div>
   {% if objectiu["assolit"] %}
   <p class="avis avis--assolit" role="status">Objectiu assolit</p>
   {% endif %}

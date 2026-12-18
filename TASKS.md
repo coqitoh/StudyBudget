@@ -956,7 +956,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Només s’elimina l’aportació seleccionada; recursos inexistents o incompatibles donen 404; cancel·lació conserva dades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.16 — Progres dels objectius d estalvi
+### [x] T2.16 — Progres dels objectius d estalvi
 
 **Dependències:**
 
