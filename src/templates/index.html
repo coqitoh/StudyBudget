@@ -68,6 +68,7 @@
     <div class="formulari-accions">
       <button class="boto" type="submit">Filtrar</button>
       <a class="boto-secundari" href="{{ url_for('pagina_principal') }}">Restablir</a>
+      <a class="boto-secundari" href="{{ url_for('exportar_moviments', mes=filtres.get('mes', ''), tipus=filtres.get('tipus', ''), categoria_id=filtres.get('categoria_id', '')) }}">Exportar CSV</a>
     </div>
   </form>
 

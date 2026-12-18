@@ -3,13 +3,14 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, redirect, render_template, request, url_for
 
 from src.db import init_app as init_db_app, obtenir_connexio
 from src.moviments import (
     actualitzar_moviment,
     crear_moviment,
     eliminar_moviment,
+    exportar_moviments_csv,
     llistar_moviments,
     obtenir_moviment_per_id,
 )
@@ -112,6 +113,33 @@ def create_app(test_config: dict | None = None) -> Flask:
             "categoria_id": categoria_seleccionada,
         }
         return _render_pagina_principal(connexio, filtres_enviats, filtres)
+
+    @app.get("/moviments/exportar")
+    def exportar_moviments():
+        connexio = obtenir_connexio()
+        filtres_enviats = {
+            "mes": request.args.get("mes", ""),
+            "tipus": request.args.get("tipus", ""),
+            "categoria_id": request.args.get("categoria_id", ""),
+        }
+        try:
+            filtres = validar_filtres(filtres_enviats, connexio)
+        except ErrorValidacio as exc:
+            return _render_pagina_principal(
+                connexio, filtres_enviats, errors=exc.errors, status=400
+            )
+        categoria_seleccionada = ""
+        if filtres["categoria_id"] is not None:
+            categoria_seleccionada = str(filtres["categoria_id"])
+        filtres_enviats = {
+            "mes": filtres["mes"] or "",
+            "tipus": filtres["tipus"] or "",
+            "categoria_id": categoria_seleccionada,
+        }
+        csv_text = exportar_moviments_csv(connexio, filtres)
+        resposta = Response(csv_text, mimetype="text/csv; charset=utf-8")
+        resposta.headers["Content-Disposition"] = 'attachment; filename="moviments.csv"'
+        return resposta
 
     def _obtenir_mesos(connexio) -> list[str]:
         return sorted({moviment["data"][:7] for moviment in llistar_moviments(connexio)})

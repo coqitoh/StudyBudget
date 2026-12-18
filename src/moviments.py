@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import sqlite3
 from collections.abc import Mapping
 from typing import Any
@@ -134,3 +136,39 @@ def eliminar_moviment(
     )
     connexio_local.commit()
     return cursor.rowcount > 0
+
+
+def _formatar_import_csv(import_centims: int) -> str:
+    valor_absolut = abs(int(import_centims))
+    return f"{valor_absolut // 100},{valor_absolut % 100:02d}"
+
+
+def _sanititzar_csv(text: str) -> str:
+    valor = str(text)
+    if valor[:1] in ("\t", "\r"):
+        return "'" + valor
+    if valor.lstrip(" ")[:1] in ("=", "+", "-", "@"):
+        return "'" + valor
+    return valor
+
+
+def exportar_moviments_csv(
+    connexio: sqlite3.Connection | None = None,
+    filtres: Mapping[str, Any] | None = None,
+) -> str:
+    moviments = llistar_moviments(connexio, filtres)
+    sortida = io.StringIO()
+    sortida.write("\ufeff")
+    escriptor = csv.writer(sortida, delimiter=";", lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL)
+    escriptor.writerow(["tipus", "concepte", "import_euros", "categoria", "data"])
+    for moviment in moviments:
+        escriptor.writerow(
+            [
+                moviment["tipus"],
+                _sanititzar_csv(moviment["concepte"]),
+                _formatar_import_csv(moviment["import_centims"]),
+                _sanititzar_csv(moviment["categoria_nom"]),
+                moviment["data"],
+            ]
+        )
+    return sortida.getvalue()

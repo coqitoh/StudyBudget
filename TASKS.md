@@ -978,7 +978,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Proves de zero, progrés parcial, 100%, superació, precisió i independència del saldo; alternativa textual.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.17 — Exportacio CSV
+### [x] T2.17 — Exportacio CSV
 
 **Dependències:**
 
