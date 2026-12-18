@@ -13,7 +13,12 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
-from src.objectius import crear_objectiu, llistar_objectius
+from src.objectius import (
+    actualitzar_objectiu,
+    crear_objectiu,
+    llistar_objectius,
+    obtenir_objectiu_per_id,
+)
 from src.pressupostos import (
     calcular_estat_pressupost,
     desar_pressupost,
@@ -251,6 +256,69 @@ def create_app(test_config: dict | None = None) -> Flask:
             ), 400
         return redirect(
             url_for("llista_objectius", missatge="Objectiu creat correctament."),
+            code=303,
+        )
+
+    def _valors_objectiu(objectiu: dict[str, Any]) -> dict[str, str]:
+        return {
+            "nom": objectiu["nom"],
+            "import_objectiu": formatar_import_centims(objectiu["import_objectiu_centims"])
+            .replace(" €", "")
+            .replace(",", "."),
+        }
+
+    @app.get("/objectius/<int:objectiu_id>")
+    def detall_objectiu(objectiu_id: int):
+        objectiu = obtenir_objectiu_per_id(objectiu_id, obtenir_connexio())
+        if objectiu is None:
+            abort(404)
+        return render_template(
+            "detall_objectiu.html",
+            objectiu=objectiu,
+            formatar_import_centims=formatar_import_centims,
+            missatge_confirmacio=request.args.get("missatge"),
+        )
+
+    @app.get("/objectius/<int:objectiu_id>/editar")
+    def formulari_editar_objectiu(objectiu_id: int):
+        objectiu = obtenir_objectiu_per_id(objectiu_id, obtenir_connexio())
+        if objectiu is None:
+            abort(404)
+        return render_template(
+            "editar_objectiu.html",
+            objectiu=objectiu,
+            valors=_valors_objectiu(objectiu),
+            errors={},
+        )
+
+    @app.post("/objectius/<int:objectiu_id>/editar")
+    def editar_objectiu_ruta(objectiu_id: int):
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
+        if objectiu is None:
+            abort(404)
+        valors = {
+            "nom": request.form.get("nom", ""),
+            "import_objectiu": request.form.get("import_objectiu", ""),
+        }
+        try:
+            actualitzar_objectiu(objectiu_id, valors, connexio)
+        except ErrorValidacio as exc:
+            return (
+                render_template(
+                    "editar_objectiu.html",
+                    objectiu=objectiu,
+                    valors=valors,
+                    errors=exc.errors,
+                ),
+                400,
+            )
+        return redirect(
+            url_for(
+                "detall_objectiu",
+                objectiu_id=objectiu_id,
+                missatge="Objectiu modificat correctament.",
+            ),
             code=303,
         )
 

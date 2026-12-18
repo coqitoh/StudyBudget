@@ -52,3 +52,55 @@ def llistar_objectius(connexio: sqlite3.Connection | None = None) -> list[dict[s
             }
         )
     return objectius
+
+
+def obtenir_objectiu_per_id(
+    objectiu_id: int, connexio: sqlite3.Connection | None = None
+) -> dict[str, Any] | None:
+    connexio_local = connexio or obtenir_connexio()
+    fila = connexio_local.execute(
+        """
+        SELECT
+            o.id,
+            o.nom,
+            o.import_objectiu_centims,
+            COALESCE(SUM(a.import_centims), 0) AS estalvi_centims
+        FROM ObjectiuEstalvi o
+        LEFT JOIN Aportacio a ON a.objectiu_id = o.id
+        WHERE o.id = ?
+        GROUP BY o.id, o.nom, o.import_objectiu_centims
+        """,
+        (objectiu_id,),
+    ).fetchone()
+    if fila is None:
+        return None
+    import_objectiu = int(fila["import_objectiu_centims"])
+    estalvi = int(fila["estalvi_centims"])
+    percentatge = 100 * estalvi // import_objectiu if import_objectiu > 0 else 0
+    return {
+        "id": int(fila["id"]),
+        "nom": fila["nom"],
+        "import_objectiu_centims": import_objectiu,
+        "estalvi_centims": estalvi,
+        "percentatge": percentatge,
+        "assolit": estalvi >= import_objectiu,
+    }
+
+
+def actualitzar_objectiu(
+    objectiu_id: int, dades: dict[str, Any], connexio: sqlite3.Connection | None = None
+) -> bool:
+    connexio_local = connexio or obtenir_connexio()
+    if obtenir_objectiu_per_id(objectiu_id, connexio_local) is None:
+        return False
+    objectiu_valid = validar_objectiu(dades)
+    with connexio_local:
+        connexio_local.execute(
+            """
+            UPDATE ObjectiuEstalvi
+            SET nom = ?, import_objectiu_centims = ?
+            WHERE id = ?
+            """,
+            (objectiu_valid["nom"], objectiu_valid["import_objectiu_centims"], objectiu_id),
+        )
+    return True

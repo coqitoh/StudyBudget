@@ -868,7 +868,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Creació vàlida amb 303 i confirmació; errors 400 sense canvis; llista ordenada i cancel·lació correcta.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.12 — Edicio d objectius
+### [x] T2.12 — Edicio d objectius
 
 **Dependències:**
 

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block titol %}Editar objectiu d'estalvi — StudyBudget{% endblock %}
+
+{% block contingut %}
+<section class="targeta" aria-labelledby="titol-editar-objectiu">
+  <div class="capcalera-seccio">
+    <h2 id="titol-editar-objectiu">Editar objectiu d'estalvi</h2>
+  </div>
+
+  {% if errors %}
+  <p class="missatge-error" role="alert">Hi ha errors en el formulari. Revisa els camps indicats.</p>
+  {% endif %}
+
+  <form class="formulari" method="post" action="{{ url_for('editar_objectiu_ruta', objectiu_id=objectiu['id']) }}" novalidate>
+    <div class="camp">
+      <label for="nom">Nom</label>
+      <input id="nom" name="nom" type="text" maxlength="100" required value="{{ valors.get('nom', '') }}" {% if errors.get('nom') %}aria-describedby="error-nom" aria-invalid="true"{% endif %}>
+      {% if errors.get('nom') %}<p id="error-nom" class="error-camp" role="alert">{{ errors['nom'] }}</p>{% endif %}
+    </div>
+
+    <div class="camp">
+      <label for="import-objectiu">Import objectiu (€)</label>
+      <input id="import-objectiu" name="import_objectiu" type="text" inputmode="decimal" required value="{{ valors.get('import_objectiu', '') }}" {% if errors.get('import_objectiu') %}aria-describedby="error-import-objectiu" aria-invalid="true"{% endif %}>
+      {% if errors.get('import_objectiu') %}<p id="error-import-objectiu" class="error-camp" role="alert">{{ errors['import_objectiu'] }}</p>{% endif %}
+    </div>
+
+    <div class="formulari-accions">
+      <button class="boto" type="submit">Desar</button>
+      <a class="boto-secundari" href="{{ url_for('detall_objectiu', objectiu_id=objectiu['id']) }}">Cancel·lar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

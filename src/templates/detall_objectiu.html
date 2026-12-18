@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block titol %}Detall d'objectiu — StudyBudget{% endblock %}
+
+{% block contingut %}
+{% if missatge_confirmacio %}
+<p class="confirmacio" role="status">{{ missatge_confirmacio }}</p>
+{% endif %}
+
+<section class="targeta" aria-labelledby="titol-detall-objectiu">
+  <div class="capcalera-seccio">
+    <h2 id="titol-detall-objectiu">{{ objectiu["nom"] }}</h2>
+    <div class="formulari-accions">
+      <a class="boto-secundari" href="{{ url_for('formulari_editar_objectiu', objectiu_id=objectiu['id']) }}">Editar</a>
+      <a class="boto-secundari" href="{{ url_for('llista_objectius') }}">Tornar als objectius</a>
+    </div>
+  </div>
+
+  <p>Import objectiu: <strong>{{ formatar_import_centims(objectiu["import_objectiu_centims"]) }}</strong></p>
+  <p>Estalvi acumulat: <strong>{{ formatar_import_centims(objectiu["estalvi_centims"]) }}</strong></p>
+  <p>Progrés: <strong>{{ objectiu["percentatge"] }}%</strong></p>
+  {% if objectiu["assolit"] %}
+  <p class="avis avis--assolit" role="status">Objectiu assolit</p>
+  {% endif %}
+
+  <h3>Aportacions</h3>
+  <p class="buit">No hi ha aportacions.</p>
+</section>
+{% endblock %}

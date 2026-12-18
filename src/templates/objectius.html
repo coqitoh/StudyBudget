@@ -17,7 +17,7 @@
   <div class="llista-objectius">
     {% for objectiu in objectius %}
     <article class="objectiu">
-      <h3>{{ objectiu["nom"] }}</h3>
+      <h3><a href="{{ url_for('detall_objectiu', objectiu_id=objectiu['id']) }}">{{ objectiu["nom"] }}</a></h3>
       <p>Import objectiu: {{ formatar_import_centims(objectiu["import_objectiu_centims"]) }}</p>
       <p>Estalvi acumulat: {{ formatar_import_centims(objectiu["estalvi_centims"]) }}</p>
       <p>Progrés: {{ objectiu["percentatge"] }}%</p>
