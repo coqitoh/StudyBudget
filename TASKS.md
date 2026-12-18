@@ -1022,7 +1022,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Comprovacions manuals documentades, sense desbordament de pàgina ni informació dependent només del color; regressió correcta.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.19 — Integritat persistencia i regressio
+### [x] T2.19 — Integritat persistencia i regressio
 
 **Dependències:**
 
