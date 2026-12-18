@@ -824,7 +824,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - El formulari crea i actualitza el pressupost, conserva camps vàlids i cancel·la sense canvis.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.10 — Estat i avisos del pressupost
+### [x] T2.10 — Estat i avisos del pressupost
 
 **Dependències:**
 

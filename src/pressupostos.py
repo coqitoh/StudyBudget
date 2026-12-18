@@ -4,7 +4,13 @@ import sqlite3
 from typing import Any
 
 from src.db import obtenir_connexio
+from src.resum import calcular_resum_mensual
 from src.validacio import validar_pressupost
+
+ESTAT_SENSE = "sense"
+ESTAT_DISPONIBLE = "disponible"
+ESTAT_ASSOLIT = "assolit"
+ESTAT_SUPERAT = "superat"
 
 
 def obtenir_pressupost(
@@ -44,3 +50,40 @@ def desar_pressupost(
             (limit_centims, existent["id"]),
         )
         return int(existent["id"])
+
+
+def calcular_estat_pressupost(
+    mes: str, connexio: sqlite3.Connection | None = None
+) -> dict[str, Any]:
+    """Calcula l'estat del pressupost d'un mes segons RN-13."""
+    connexio_local = connexio or obtenir_connexio()
+    pressupost = obtenir_pressupost(mes, connexio_local)
+    if pressupost is None:
+        return {
+            "te_pressupost": False,
+            "limit_centims": 0,
+            "despeses_centims": 0,
+            "restant_centims": 0,
+            "exces_centims": 0,
+            "estat": ESTAT_SENSE,
+        }
+
+    limit_centims = int(pressupost["limit_centims"])
+    despeses_centims = calcular_resum_mensual(mes, connexio_local)[
+        "total_despeses_centims"
+    ]
+    restant_centims = limit_centims - despeses_centims
+    if restant_centims < 0:
+        estat = ESTAT_SUPERAT
+        exces_centims = -restant_centims
+    else:
+        estat = ESTAT_ASSOLIT if restant_centims == 0 else ESTAT_DISPONIBLE
+        exces_centims = 0
+    return {
+        "te_pressupost": True,
+        "limit_centims": limit_centims,
+        "despeses_centims": despeses_centims,
+        "restant_centims": restant_centims,
+        "exces_centims": exces_centims,
+        "estat": estat,
+    }

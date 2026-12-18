@@ -13,7 +13,11 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
-from src.pressupostos import desar_pressupost, obtenir_pressupost
+from src.pressupostos import (
+    calcular_estat_pressupost,
+    desar_pressupost,
+    obtenir_pressupost,
+)
 from src.resum import (
     calcular_despeses_per_categoria,
     calcular_resum,
@@ -121,6 +125,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         else:
             resum = calcular_resum_mensual(mes, connexio)
             despeses = calcular_despeses_per_categoria(mes, connexio)
+        estat_pressupost = calcular_estat_pressupost(mes, connexio)
         return (
             render_template(
                 "resum.html",
@@ -131,6 +136,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 total_despeses=formatar_import_centims(resum["total_despeses_centims"]),
                 saldo=formatar_import_centims(resum["saldo_centims"]),
                 despeses_per_categoria=despeses,
+                estat_pressupost=estat_pressupost,
                 formatar_import_centims=formatar_import_centims,
                 missatge_confirmacio=request.args.get("missatge"),
             ),

@@ -66,5 +66,21 @@
     <p class="buit">No hi ha despeses aquest mes.</p>
     {% endif %}
   </div>
+
+  <div class="estat-pressupost" aria-labelledby="titol-estat-pressupost">
+    <h3 id="titol-estat-pressupost">Estat del pressupost</h3>
+    {% if estat_pressupost.te_pressupost %}
+    <p class="pressupost-dades">Límit: {{ formatar_import_centims(estat_pressupost.limit_centims) }} · Despeses: {{ formatar_import_centims(estat_pressupost.despeses_centims) }} · Restant: {{ formatar_import_centims(estat_pressupost.restant_centims) }}</p>
+    {% if estat_pressupost.estat == 'superat' %}
+    <p class="avis avis--superat" role="status">Pressupost superat. Excés: {{ formatar_import_centims(estat_pressupost.exces_centims) }}</p>
+    {% elif estat_pressupost.estat == 'assolit' %}
+    <p class="avis avis--assolit" role="status">Pressupost assolit.</p>
+    {% else %}
+    <p class="avis avis--disponible" role="status">Disponible.</p>
+    {% endif %}
+    {% else %}
+    <p class="buit">No hi ha pressupost configurat.</p>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}
