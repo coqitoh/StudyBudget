@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titol %}Nova aportació — StudyBudget{% endblock %}
+
+{% block contingut %}
+<section class="targeta" aria-labelledby="titol-nova-aportacio">
+  <div class="capcalera-seccio">
+    <h2 id="titol-nova-aportacio">Nova aportació</h2>
+  </div>
+  <p>Objectiu: <strong>{{ objectiu["nom"] }}</strong></p>
+
+  {% if errors %}
+  <p class="missatge-error" role="alert">Hi ha errors en el formulari. Revisa els camps indicats.</p>
+  {% endif %}
+
+  <form class="formulari" method="post" action="{{ url_for('crear_aportacio_ruta', objectiu_id=objectiu['id']) }}" novalidate>
+    <div class="camp">
+      <label for="import">Import (€)</label>
+      <input id="import" name="import" type="text" inputmode="decimal" required value="{{ valors.get('import', '') }}" {% if errors.get('import') %}aria-describedby="error-import" aria-invalid="true"{% endif %}>
+      {% if errors.get('import') %}<p id="error-import" class="error-camp" role="alert">{{ errors['import'] }}</p>{% endif %}
+    </div>
+
+    <div class="camp">
+      <label for="data">Data</label>
+      <input id="data" name="data" type="date" required value="{{ valors.get('data', '') }}" {% if errors.get('data') %}aria-describedby="error-data" aria-invalid="true"{% endif %}>
+      {% if errors.get('data') %}<p id="error-data" class="error-camp" role="alert">{{ errors['data'] }}</p>{% endif %}
+    </div>
+
+    <div class="formulari-accions">
+      <button class="boto" type="submit">Desar</button>
+      <a class="boto-secundari" href="{{ url_for('detall_objectiu', objectiu_id=objectiu['id']) }}">Cancel·lar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

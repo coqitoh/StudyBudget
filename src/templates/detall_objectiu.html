@@ -24,7 +24,32 @@
   <p class="avis avis--assolit" role="status">Objectiu assolit</p>
   {% endif %}
 
-  <h3>Aportacions</h3>
+  <div class="capcalera-seccio">
+    <h3>Aportacions</h3>
+    <a class="boto" href="{{ url_for('formulari_nova_aportacio', objectiu_id=objectiu['id']) }}">Nova aportació</a>
+  </div>
+
+  {% if aportacions %}
+  <div class="taula-container">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Data</th>
+          <th scope="col">Import</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for aportacio in aportacions %}
+        <tr>
+          <td>{{ aportacio["data"] }}</td>
+          <td class="import">{{ formatar_import_centims(aportacio["import_centims"]) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
   <p class="buit">No hi ha aportacions.</p>
+  {% endif %}
 </section>
 {% endblock %}

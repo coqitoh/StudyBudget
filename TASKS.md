@@ -912,7 +912,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Només desapareixen l’objectiu seleccionat i les seves aportacions; GET i cancel·lació no modifiquen dades; 404 quan correspon.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.14 — Registre i consulta d aportacions
+### [x] T2.14 — Registre i consulta d aportacions
 
 **Dependències:**
 

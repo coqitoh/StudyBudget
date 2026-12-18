@@ -4,7 +4,7 @@ import sqlite3
 from typing import Any
 
 from src.db import obtenir_connexio
-from src.validacio import validar_objectiu
+from src.validacio import validar_aportacio, validar_objectiu
 
 
 def crear_objectiu(dades: dict[str, Any], connexio: sqlite3.Connection | None = None) -> int:
@@ -113,3 +113,37 @@ def eliminar_objectiu(objectiu_id: int, connexio: sqlite3.Connection | None = No
     with connexio_local:
         connexio_local.execute("DELETE FROM ObjectiuEstalvi WHERE id = ?", (objectiu_id,))
     return True
+
+
+def crear_aportacio(
+    objectiu_id: int, dades: dict[str, Any], connexio: sqlite3.Connection | None = None
+) -> int:
+    connexio_local = connexio or obtenir_connexio()
+    if obtenir_objectiu_per_id(objectiu_id, connexio_local) is None:
+        return -1
+    aportacio = validar_aportacio(dades)
+    with connexio_local:
+        cursor = connexio_local.execute(
+            """
+            INSERT INTO Aportacio (objectiu_id, import_centims, data)
+            VALUES (?, ?, ?)
+            """,
+            (objectiu_id, aportacio["import_centims"], aportacio["data"]),
+        )
+        return int(cursor.lastrowid)
+
+
+def llistar_aportacions(
+    objectiu_id: int, connexio: sqlite3.Connection | None = None
+) -> list[dict[str, Any]]:
+    connexio_local = connexio or obtenir_connexio()
+    files = connexio_local.execute(
+        """
+        SELECT id, objectiu_id, import_centims, data
+        FROM Aportacio
+        WHERE objectiu_id = ?
+        ORDER BY data DESC, id DESC
+        """,
+        (objectiu_id,),
+    ).fetchall()
+    return [dict(fila) for fila in files]

@@ -15,8 +15,10 @@ from src.moviments import (
 )
 from src.objectius import (
     actualitzar_objectiu,
+    crear_aportacio,
     crear_objectiu,
     eliminar_objectiu,
+    llistar_aportacions,
     llistar_objectius,
     obtenir_objectiu_per_id,
 )
@@ -270,12 +272,14 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     @app.get("/objectius/<int:objectiu_id>")
     def detall_objectiu(objectiu_id: int):
-        objectiu = obtenir_objectiu_per_id(objectiu_id, obtenir_connexio())
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
         if objectiu is None:
             abort(404)
         return render_template(
             "detall_objectiu.html",
             objectiu=objectiu,
+            aportacions=llistar_aportacions(objectiu_id, connexio),
             formatar_import_centims=formatar_import_centims,
             missatge_confirmacio=request.args.get("missatge"),
         )
@@ -339,6 +343,48 @@ def create_app(test_config: dict | None = None) -> Flask:
         eliminar_objectiu(objectiu_id, connexio)
         return redirect(
             url_for("llista_objectius", missatge="Objectiu eliminat correctament."),
+            code=303,
+        )
+
+    @app.get("/objectius/<int:objectiu_id>/aportacions/nova")
+    def formulari_nova_aportacio(objectiu_id: int):
+        objectiu = obtenir_objectiu_per_id(objectiu_id, obtenir_connexio())
+        if objectiu is None:
+            abort(404)
+        return render_template(
+            "nova_aportacio.html", objectiu=objectiu, valors={}, errors={}
+        )
+
+    @app.post("/objectius/<int:objectiu_id>/aportacions/nova")
+    def crear_aportacio_ruta(objectiu_id: int):
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
+        if objectiu is None:
+            abort(404)
+        valors = {
+            "import": request.form.get("import", ""),
+            "data": request.form.get("data", ""),
+        }
+        try:
+            resultat = crear_aportacio(objectiu_id, valors, connexio)
+        except ErrorValidacio as exc:
+            return (
+                render_template(
+                    "nova_aportacio.html",
+                    objectiu=objectiu,
+                    valors=valors,
+                    errors=exc.errors,
+                ),
+                400,
+            )
+        if resultat == -1:
+            abort(404)
+        return redirect(
+            url_for(
+                "detall_objectiu",
+                objectiu_id=objectiu_id,
+                missatge="Aportació registrada correctament.",
+            ),
             code=303,
         )
 

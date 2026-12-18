@@ -236,6 +236,16 @@ def validar_objectiu(dades: Mapping[str, Any]) -> dict[str, Any]:
     return {"nom": nom, "import_objectiu_centims": import_objectiu_centims}
 
 
+def validar_aportacio(dades: Mapping[str, Any]) -> dict[str, Any]:
+    """Valida i normalitza les dades d'una aportació."""
+    errors: dict[str, str] = {}
+    import_centims = _aplicar_validacio(errors, validar_import, dades.get("import"), "import")
+    data = _validar_data(dades.get("data"), errors)
+    if errors:
+        raise ErrorValidacio(errors)
+    return {"import_centims": import_centims, "data": data}
+
+
 def _validar_categoria(
     valor: Any,
     tipus: str | None,
