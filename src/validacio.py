@@ -156,44 +156,69 @@ def _validar_tipus(valor: Any, errors: dict[str, str]) -> str | None:
     return tipus
 
 
-def _validar_import(valor: Any, errors: dict[str, str]) -> int | None:
+def _validar_import(
+    valor: Any, errors: dict[str, str], camp: str = "import"
+) -> int | None:
     text = "" if valor is None else str(valor).strip()
     if not text:
-        errors["import"] = "L'import no és vàlid."
+        errors[camp] = "L'import no és vàlid."
         return None
 
     # Distingeix format invàlid de nombre vàlid però no permès (ex: -5).
     if not FORMAT_IMPORT_NUMERIC.fullmatch(text):
-        errors["import"] = "L'import no és vàlid."
+        errors[camp] = "L'import no és vàlid."
         return None
 
     normalitzat = text.replace(",", ".")
     try:
         decimal_import = Decimal(normalitzat)
     except InvalidOperation:
-        errors["import"] = "L'import no és vàlid."
+        errors[camp] = "L'import no és vàlid."
         return None
 
     if not decimal_import.is_finite():
-        errors["import"] = "L'import no és vàlid."
+        errors[camp] = "L'import no és vàlid."
         return None
 
     parts = normalitzat.lstrip("-+").split(".")
     decimals = len(parts[1]) if len(parts) == 2 else 0
     if decimals > 2:
-        errors["import"] = "L'import ha de tenir com a màxim dos decimals."
+        errors[camp] = "L'import ha de tenir com a màxim dos decimals."
         return None
 
     if decimal_import <= 0:
-        errors["import"] = "L'import ha de ser superior a zero."
+        errors[camp] = "L'import ha de ser superior a zero."
         return None
 
     if decimal_import > MAX_IMPORT:
-        errors["import"] = "L'import supera el màxim permès."
+        errors[camp] = "L'import supera el màxim permès."
         return None
 
     centims = int((decimal_import * 100).to_integral_value())
     return centims
+
+
+def validar_import(valor: Any, camp: str = "import") -> int:
+    """Valida un import en euros i el retorna convertit a cèntims."""
+    errors: dict[str, str] = {}
+    centims = _validar_import(valor, errors, camp)
+    if errors:
+        raise ErrorValidacio(errors)
+    return centims
+
+
+def validar_pressupost(dades: Mapping[str, Any]) -> dict[str, Any]:
+    """Valida i normalitza el mes i el límit d'un pressupost."""
+    errors: dict[str, str] = {}
+    mes = _aplicar_validacio(errors, validar_mes_filtre, dades.get("mes"))
+    if mes is None and "mes" not in errors:
+        errors["mes"] = MISSATGE_MES_INVALID
+    limit_centims = _aplicar_validacio(
+        errors, validar_import, dades.get("limit"), "limit"
+    )
+    if errors:
+        raise ErrorValidacio(errors)
+    return {"mes": mes, "limit_centims": limit_centims}
 
 
 def _validar_categoria(

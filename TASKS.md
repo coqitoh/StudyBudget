@@ -780,7 +780,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - No inclou ingressos ni categories sense despesa; mostra alternativa textual i missatge buit.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.08 — Persistencia dels pressupostos
+### [x] T2.08 — Persistencia dels pressupostos
 
 **Dependències:**
 
