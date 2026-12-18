@@ -934,7 +934,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Aportacions vinculades al seu objectiu, errors 400/404, cancel·lació i confirmació 303; cap canvi en moviments.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.15 — Eliminacio d aportacions
+### [x] T2.15 — Eliminacio d aportacions
 
 **Dependències:**
 

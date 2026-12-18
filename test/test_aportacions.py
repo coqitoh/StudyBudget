@@ -173,3 +173,97 @@ def test_rnf20_get_formulari_aportacio_no_modifica(tmp_path: Path):
     assert resposta.status_code == 200
     with app.app_context():
         assert _estat_dades(app) == abans
+
+
+def _crear_aportacio_directa(app, objectiu_id: int, import_centims: int, data: str) -> int:
+    with app.app_context():
+        connexio = obtenir_connexio()
+        cursor = connexio.execute(
+            "INSERT INTO Aportacio (objectiu_id, import_centims, data) VALUES (?, ?, ?)",
+            (objectiu_id, import_centims, data),
+        )
+        connexio.commit()
+        return int(cursor.lastrowid)
+
+
+def test_gs83_eliminacio_aportacio_només_seleccionada(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+    a1 = _crear_aportacio_directa(app, objectiu_id, 5000, "2026-12-10")
+    a2 = _crear_aportacio_directa(app, objectiu_id, 10000, "2026-12-15")
+
+    confirmacio = client.get(f"/objectius/{objectiu_id}/aportacions/{a1}/eliminar")
+    cos = confirmacio.data.decode("utf-8")
+    assert confirmacio.status_code == 200
+    assert "Confirmar eliminació" in cos
+    assert f'href="/objectius/{objectiu_id}">Cancel·lar</a>' in cos
+
+    resposta = client.post(f"/objectius/{objectiu_id}/aportacions/{a1}/eliminar")
+    assert resposta.status_code == 303
+    assert resposta.headers["Location"].endswith(
+        f"/objectius/{objectiu_id}?missatge=Aportaci%C3%B3+eliminada+correctament."
+    )
+    desti = client.get(resposta.headers["Location"])
+    assert "Aportació eliminada correctament." in desti.data.decode("utf-8")
+
+    with app.app_context():
+        files = obtenir_connexio().execute(
+            "SELECT id, objectiu_id, import_centims FROM Aportacio ORDER BY id"
+        ).fetchall()
+    assert [tuple(f) for f in files] == [(a2, objectiu_id, 10000)]
+
+
+def test_gs84_eliminar_aportacio_inexistent_o_daltre_objectiu_404(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    obj1 = _crear_objectiu(app, "Viatge", "300.00")
+    obj2 = _crear_objectiu(app, "Fons", "100.00")
+    a1 = _crear_aportacio_directa(app, obj1, 5000, "2026-12-10")
+
+    with app.app_context():
+        abans = _estat_dades(app)
+
+    for resp in [
+        client.get(f"/objectius/{obj2}/aportacions/{a1}/eliminar"),
+        client.post(f"/objectius/{obj2}/aportacions/{a1}/eliminar"),
+        client.get(f"/objectius/{obj1}/aportacions/999/eliminar"),
+        client.post(f"/objectius/{obj1}/aportacions/999/eliminar"),
+    ]:
+        assert resp.status_code == 404
+
+    with app.app_context():
+        assert _estat_dades(app) == abans
+
+
+def test_gs85_cancelacio_eliminar_aportacio_conserva_dades(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+    _crear_aportacio_directa(app, objectiu_id, 5000, "2026-12-10")
+
+    cos = client.get(f"/objectius/{objectiu_id}").data.decode("utf-8")
+    assert "Eliminar" in cos
+    # cancel·lar és un enllaç a detall a la pàgina de confirmació
+    with app.app_context():
+        aid = obtenir_connexio().execute("SELECT id FROM Aportacio").fetchone()["id"]
+    conf = client.get(f"/objectius/{objectiu_id}/aportacions/{aid}/eliminar").data.decode("utf-8")
+    assert f'href="/objectius/{objectiu_id}">Cancel·lar</a>' in conf
+
+    with app.app_context():
+        total = obtenir_connexio().execute("SELECT COUNT(*) AS t FROM Aportacio").fetchone()["t"]
+    assert total == 1
+
+
+def test_rnf20_get_confirmacio_eliminar_aportacio_no_modifica(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+    aid = _crear_aportacio_directa(app, objectiu_id, 5000, "2026-12-10")
+
+    with app.app_context():
+        abans = _estat_dades(app)
+    resposta = client.get(f"/objectius/{objectiu_id}/aportacions/{aid}/eliminar")
+    assert resposta.status_code == 200
+    with app.app_context():
+        assert _estat_dades(app) == abans

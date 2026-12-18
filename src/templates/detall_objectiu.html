@@ -36,6 +36,7 @@
         <tr>
           <th scope="col">Data</th>
           <th scope="col">Import</th>
+          <th scope="col">Accions</th>
         </tr>
       </thead>
       <tbody>
@@ -43,6 +44,11 @@
         <tr>
           <td>{{ aportacio["data"] }}</td>
           <td class="import">{{ formatar_import_centims(aportacio["import_centims"]) }}</td>
+          <td>
+            <div class="accions">
+              <a class="boto-secundari" href="{{ url_for('confirmar_eliminacio_aportacio', objectiu_id=objectiu['id'], aportacio_id=aportacio['id']) }}">Eliminar</a>
+            </div>
+          </td>
         </tr>
         {% endfor %}
       </tbody>

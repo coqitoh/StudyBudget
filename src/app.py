@@ -17,9 +17,11 @@ from src.objectius import (
     actualitzar_objectiu,
     crear_aportacio,
     crear_objectiu,
+    eliminar_aportacio,
     eliminar_objectiu,
     llistar_aportacions,
     llistar_objectius,
+    obtenir_aportacio_per_id,
     obtenir_objectiu_per_id,
 )
 from src.pressupostos import (
@@ -384,6 +386,39 @@ def create_app(test_config: dict | None = None) -> Flask:
                 "detall_objectiu",
                 objectiu_id=objectiu_id,
                 missatge="Aportació registrada correctament.",
+            ),
+            code=303,
+        )
+
+    @app.get("/objectius/<int:objectiu_id>/aportacions/<int:aportacio_id>/eliminar")
+    def confirmar_eliminacio_aportacio(objectiu_id: int, aportacio_id: int):
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
+        if objectiu is None:
+            abort(404)
+        aportacio = obtenir_aportacio_per_id(objectiu_id, aportacio_id, connexio)
+        if aportacio is None:
+            abort(404)
+        return render_template(
+            "eliminar_aportacio.html",
+            objectiu=objectiu,
+            aportacio=aportacio,
+            formatar_import_centims=formatar_import_centims,
+        )
+
+    @app.post("/objectius/<int:objectiu_id>/aportacions/<int:aportacio_id>/eliminar")
+    def eliminar_aportacio_ruta(objectiu_id: int, aportacio_id: int):
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
+        if objectiu is None:
+            abort(404)
+        if not eliminar_aportacio(objectiu_id, aportacio_id, connexio):
+            abort(404)
+        return redirect(
+            url_for(
+                "detall_objectiu",
+                objectiu_id=objectiu_id,
+                missatge="Aportació eliminada correctament.",
             ),
             code=303,
         )

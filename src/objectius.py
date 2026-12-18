@@ -147,3 +147,32 @@ def llistar_aportacions(
         (objectiu_id,),
     ).fetchall()
     return [dict(fila) for fila in files]
+
+
+def obtenir_aportacio_per_id(
+    objectiu_id: int, aportacio_id: int, connexio: sqlite3.Connection | None = None
+) -> dict[str, Any] | None:
+    connexio_local = connexio or obtenir_connexio()
+    fila = connexio_local.execute(
+        """
+        SELECT id, objectiu_id, import_centims, data
+        FROM Aportacio
+        WHERE id = ? AND objectiu_id = ?
+        """,
+        (aportacio_id, objectiu_id),
+    ).fetchone()
+    return dict(fila) if fila is not None else None
+
+
+def eliminar_aportacio(
+    objectiu_id: int, aportacio_id: int, connexio: sqlite3.Connection | None = None
+) -> bool:
+    connexio_local = connexio or obtenir_connexio()
+    if obtenir_aportacio_per_id(objectiu_id, aportacio_id, connexio_local) is None:
+        return False
+    with connexio_local:
+        connexio_local.execute(
+            "DELETE FROM Aportacio WHERE id = ? AND objectiu_id = ?",
+            (aportacio_id, objectiu_id),
+        )
+    return True

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titol %}Eliminar aportació — StudyBudget{% endblock %}
+
+{% block contingut %}
+<section class="targeta" aria-labelledby="titol-eliminar-aportacio">
+  <div class="capcalera-seccio">
+    <h2 id="titol-eliminar-aportacio">Eliminar aportació</h2>
+  </div>
+
+  <p>Vols eliminar aquesta aportació de l'objectiu <strong>{{ objectiu["nom"] }}</strong>?</p>
+  <p>Import: {{ formatar_import_centims(aportacio["import_centims"]) }} · Data: {{ aportacio["data"] }}</p>
+
+  <form class="formulari-accions" method="post" action="{{ url_for('eliminar_aportacio_ruta', objectiu_id=objectiu['id'], aportacio_id=aportacio['id']) }}">
+    <button class="boto boto-perill" type="submit">Confirmar eliminació</button>
+    <a class="boto-secundari" href="{{ url_for('detall_objectiu', objectiu_id=objectiu['id']) }}">Cancel·lar</a>
+  </form>
+</section>
+{% endblock %}
