@@ -39,5 +39,27 @@
       <strong>{{ saldo }}</strong>
     </div>
   </div>
+
+  <div class="grafic-despeses">
+    <h3 id="titol-grafic-despeses">Despeses per categoria</h3>
+    {% if despeses_per_categoria %}
+    <ul class="grafic-barres" aria-labelledby="titol-grafic-despeses">
+      {% for despesa in despeses_per_categoria %}
+      <li class="barra">
+        <div class="barra-dades">
+          <span class="barra-nom">{{ despesa["nom"] }}</span>
+          <span class="barra-import">{{ formatar_import_centims(despesa["import_centims"]) }}</span>
+          <span class="barra-percentatge">{{ despesa["percentatge"] }}%</span>
+        </div>
+        <div class="barra-pista" aria-hidden="true">
+          <div class="barra-ompliment" style="width: {{ despesa["percentatge"] }}%"></div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="buit">No hi ha despeses aquest mes.</p>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

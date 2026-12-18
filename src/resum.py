@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+from typing import Any
 
 from src.db import obtenir_connexio
 
@@ -48,6 +49,41 @@ def calcular_resum_mensual(
         (mes,),
     ).fetchone()
     return _totals_en_centims(fila)
+
+
+def calcular_percentatge_despesa(import_centims: int, total_centims: int) -> int:
+    """Calcula el percentatge enter d'una despesa sobre el total segons RN-17."""
+    if total_centims <= 0:
+        return 0
+    return 100 * int(import_centims) // int(total_centims)
+
+
+def calcular_despeses_per_categoria(
+    mes: str, connexio: sqlite3.Connection | None = None
+) -> list[dict[str, Any]]:
+    """Agrega les despeses del mes per categoria amb el seu percentatge."""
+    connexio_local = connexio or obtenir_connexio()
+    files = connexio_local.execute(
+        """
+        SELECT c.nom AS nom_categoria, SUM(m.import_centims) AS total_centims
+        FROM Moviment m
+        JOIN Categoria c ON c.id = m.categoria_id
+        WHERE substr(m.data, 1, 7) = ? AND c.tipus = 'DESPESA'
+        GROUP BY c.id, c.nom
+        ORDER BY total_centims DESC, c.id
+        """,
+        (mes,),
+    ).fetchall()
+    despeses = [
+        {"nom": fila["nom_categoria"], "import_centims": int(fila["total_centims"])}
+        for fila in files
+    ]
+    total_centims = sum(despesa["import_centims"] for despesa in despeses)
+    for despesa in despeses:
+        despesa["percentatge"] = calcular_percentatge_despesa(
+            despesa["import_centims"], total_centims
+        )
+    return despeses
 
 
 def formatar_import_centims(import_centims: int) -> str:

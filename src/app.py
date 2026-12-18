@@ -13,7 +13,12 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
-from src.resum import calcular_resum, calcular_resum_mensual, formatar_import_centims
+from src.resum import (
+    calcular_despeses_per_categoria,
+    calcular_resum,
+    calcular_resum_mensual,
+    formatar_import_centims,
+)
 from src.validacio import ErrorValidacio, validar_filtres, validar_mes_filtre
 
 
@@ -111,8 +116,10 @@ def create_app(test_config: dict | None = None) -> Flask:
                 "total_despeses_centims": 0,
                 "saldo_centims": 0,
             }
+            despeses: list[dict[str, Any]] = []
         else:
             resum = calcular_resum_mensual(mes, connexio)
+            despeses = calcular_despeses_per_categoria(mes, connexio)
         return (
             render_template(
                 "resum.html",
@@ -122,6 +129,8 @@ def create_app(test_config: dict | None = None) -> Flask:
                 total_ingressos=formatar_import_centims(resum["total_ingressos_centims"]),
                 total_despeses=formatar_import_centims(resum["total_despeses_centims"]),
                 saldo=formatar_import_centims(resum["saldo_centims"]),
+                despeses_per_categoria=despeses,
+                formatar_import_centims=formatar_import_centims,
             ),
             status,
         )

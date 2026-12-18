@@ -758,7 +758,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - El resum mostra el mes correcte, els tres totals i els errors especificats.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.07 — Grafic de despeses
+### [x] T2.07 — Grafic de despeses
 
 **Dependències:**
 
