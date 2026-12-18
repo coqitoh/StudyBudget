@@ -846,7 +846,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Es verifiquen absència, despesa inferior, igual i superior al límit, i actualització després de CRUD.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.11 — Creacio i consulta d objectius
+### [x] T2.11 — Creacio i consulta d objectius
 
 **Dependències:**
 

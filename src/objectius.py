@@ -1,0 +1,54 @@
+from __future__ import annotations
+
+import sqlite3
+from typing import Any
+
+from src.db import obtenir_connexio
+from src.validacio import validar_objectiu
+
+
+def crear_objectiu(dades: dict[str, Any], connexio: sqlite3.Connection | None = None) -> int:
+    connexio_local = connexio or obtenir_connexio()
+    objectiu_valid = validar_objectiu(dades)
+    with connexio_local:
+        cursor = connexio_local.execute(
+            """
+            INSERT INTO ObjectiuEstalvi (nom, import_objectiu_centims)
+            VALUES (?, ?)
+            """,
+            (objectiu_valid["nom"], objectiu_valid["import_objectiu_centims"]),
+        )
+        return int(cursor.lastrowid)
+
+
+def llistar_objectius(connexio: sqlite3.Connection | None = None) -> list[dict[str, Any]]:
+    connexio_local = connexio or obtenir_connexio()
+    files = connexio_local.execute(
+        """
+        SELECT
+            o.id,
+            o.nom,
+            o.import_objectiu_centims,
+            COALESCE(SUM(a.import_centims), 0) AS estalvi_centims
+        FROM ObjectiuEstalvi o
+        LEFT JOIN Aportacio a ON a.objectiu_id = o.id
+        GROUP BY o.id, o.nom, o.import_objectiu_centims
+        ORDER BY o.id DESC
+        """
+    ).fetchall()
+    objectius: list[dict[str, Any]] = []
+    for fila in files:
+        import_objectiu = int(fila["import_objectiu_centims"])
+        estalvi = int(fila["estalvi_centims"])
+        percentatge = 100 * estalvi // import_objectiu if import_objectiu > 0 else 0
+        objectius.append(
+            {
+                "id": int(fila["id"]),
+                "nom": fila["nom"],
+                "import_objectiu_centims": import_objectiu,
+                "estalvi_centims": estalvi,
+                "percentatge": percentatge,
+                "assolit": estalvi >= import_objectiu,
+            }
+        )
+    return objectius

@@ -221,6 +221,21 @@ def validar_pressupost(dades: Mapping[str, Any]) -> dict[str, Any]:
     return {"mes": mes, "limit_centims": limit_centims}
 
 
+def validar_objectiu(dades: Mapping[str, Any]) -> dict[str, Any]:
+    """Valida i normalitza les dades d'un objectiu d'estalvi."""
+    errors: dict[str, str] = {}
+    nom = _validar_concepte(dades.get("nom"), errors)
+    if "concepte" in errors:
+        errors["nom"] = errors.pop("concepte").replace("concepte", "nom")
+
+    import_objectiu_centims = _aplicar_validacio(
+        errors, validar_import, dades.get("import_objectiu"), "import_objectiu"
+    )
+    if errors:
+        raise ErrorValidacio(errors)
+    return {"nom": nom, "import_objectiu_centims": import_objectiu_centims}
+
+
 def _validar_categoria(
     valor: Any,
     tipus: str | None,

@@ -13,6 +13,7 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
+from src.objectius import crear_objectiu, llistar_objectius
 from src.pressupostos import (
     calcular_estat_pressupost,
     desar_pressupost,
@@ -218,6 +219,38 @@ def create_app(test_config: dict | None = None) -> Flask:
                 mes=valors["mes"],
                 missatge="Pressupost desat correctament.",
             ),
+            code=303,
+        )
+
+    @app.get("/objectius")
+    def llista_objectius():
+        connexio = obtenir_connexio()
+        return render_template(
+            "objectius.html",
+            objectius=llistar_objectius(connexio),
+            formatar_import_centims=formatar_import_centims,
+            missatge_confirmacio=request.args.get("missatge"),
+        )
+
+    @app.get("/objectius/nou")
+    def formulari_nou_objectiu():
+        return render_template("nou_objectiu.html", valors={}, errors={})
+
+    @app.post("/objectius/nou")
+    def crear_objectiu_ruta():
+        connexio = obtenir_connexio()
+        valors = {
+            "nom": request.form.get("nom", ""),
+            "import_objectiu": request.form.get("import_objectiu", ""),
+        }
+        try:
+            crear_objectiu(valors, connexio)
+        except ErrorValidacio as exc:
+            return render_template(
+                "nou_objectiu.html", valors=valors, errors=exc.errors
+            ), 400
+        return redirect(
+            url_for("llista_objectius", missatge="Objectiu creat correctament."),
             code=303,
         )
 
