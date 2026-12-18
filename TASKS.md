@@ -736,7 +736,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Els totals exclouen altres mesos, admeten saldo negatiu i són zero en mesos buits.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.06 — Interficie del resum mensual
+### [x] T2.06 — Interficie del resum mensual
 
 **Dependències:**
 

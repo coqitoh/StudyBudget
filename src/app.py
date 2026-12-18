@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from flask import Flask, abort, redirect, render_template, request, url_for
@@ -12,8 +13,8 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
-from src.resum import calcular_resum, formatar_import_centims
-from src.validacio import ErrorValidacio, validar_filtres
+from src.resum import calcular_resum, calcular_resum_mensual, formatar_import_centims
+from src.validacio import ErrorValidacio, validar_filtres, validar_mes_filtre
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -42,7 +43,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             str(categoria["id"]) for categoria in categories
         }:
             categories.append({"id": categoria_enviada, "nom": categoria_enviada, "tipus": ""})
-        mesos = sorted({moviment["data"][:7] for moviment in llistar_moviments(connexio)})
+        mesos = _obtenir_mesos(connexio)
         mes_enviat = filtres_enviats.get("mes", "")
         if mes_enviat and mes_enviat not in mesos:
             mesos.append(mes_enviat)
@@ -90,6 +91,52 @@ def create_app(test_config: dict | None = None) -> Flask:
             "categoria_id": categoria_seleccionada,
         }
         return _render_pagina_principal(connexio, filtres_enviats, filtres)
+
+    def _obtenir_mesos(connexio) -> list[str]:
+        return sorted({moviment["data"][:7] for moviment in llistar_moviments(connexio)})
+
+    def _render_resum_mensual(
+        connexio,
+        mes: str,
+        errors: dict[str, str] | None = None,
+        status: int = 200,
+    ):
+        mesos = _obtenir_mesos(connexio)
+        if mes and mes not in mesos:
+            mesos.append(mes)
+            mesos.sort()
+        if errors:
+            resum = {
+                "total_ingressos_centims": 0,
+                "total_despeses_centims": 0,
+                "saldo_centims": 0,
+            }
+        else:
+            resum = calcular_resum_mensual(mes, connexio)
+        return (
+            render_template(
+                "resum.html",
+                mes=mes,
+                mesos=mesos,
+                errors=errors or {},
+                total_ingressos=formatar_import_centims(resum["total_ingressos_centims"]),
+                total_despeses=formatar_import_centims(resum["total_despeses_centims"]),
+                saldo=formatar_import_centims(resum["saldo_centims"]),
+            ),
+            status,
+        )
+
+    @app.get("/resum")
+    def resum_mensual():
+        connexio = obtenir_connexio()
+        mes_enviat = request.args.get("mes", "").strip()
+        if not mes_enviat:
+            return _render_resum_mensual(connexio, date.today().strftime("%Y-%m"))
+        try:
+            mes = validar_mes_filtre(mes_enviat)
+        except ErrorValidacio as exc:
+            return _render_resum_mensual(connexio, mes_enviat, exc.errors, 400)
+        return _render_resum_mensual(connexio, mes)
 
     def _obtenir_categories_per_tipus(connexio):
         files = connexio.execute(

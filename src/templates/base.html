@@ -12,6 +12,12 @@
       <h1>StudyBudget</h1>
       <p>Gestió econòmica personal per a estudiants</p>
     </header>
+    <nav class="navegacio" aria-label="Navegació principal">
+      <ul>
+        <li><a href="{{ url_for('pagina_principal') }}">Moviments</a></li>
+        <li><a href="{{ url_for('resum_mensual') }}">Resum mensual</a></li>
+      </ul>
+    </nav>
     <main id="contingut-principal" class="contingut">
       {% block contingut %}{% endblock %}
     </main>

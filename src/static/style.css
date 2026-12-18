@@ -80,6 +80,30 @@ a:hover {
   font-size: 0.95rem;
 }
 
+.navegacio {
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-vora);
+}
+
+.navegacio ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 0.4rem 1rem;
+}
+
+.navegacio a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.3rem 0.4rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
 .contingut {
   width: min(1120px, 100%);
   margin: 0 auto;
@@ -305,6 +329,15 @@ tbody tr:nth-child(even) {
   margin-bottom: 1.25rem;
   padding-bottom: 1.25rem;
   border-bottom: 1px solid #d9e3e1;
+}
+
+.formulari-resum {
+  margin-bottom: 1rem;
+}
+
+.mes-consultat {
+  margin: 0 0 1rem;
+  color: var(--color-text-suau);
 }
 
 .camp {
