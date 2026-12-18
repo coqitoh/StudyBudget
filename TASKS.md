@@ -614,9 +614,9 @@ Verificar el compliment complet de l'especificació de l'increment 1 abans de co
 
 ## Increment 2 — Planificació i anàlisi econòmica
 
-Versió de l'especificació: 2.0.
+Versió de l'especificació: 2.1.
 
-Estat: pendent de desenvolupament.
+Estat: completat i validat.
 
 ### Objectiu
 
@@ -1044,7 +1044,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Les 84 proves de referència i les noves passen; qualsevol adaptació queda justificada sense relaxar criteris; integritat i persistència verificades.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.20 — Validacio i tancament de l increment 2
+### [x] T2.20 — Validacio i tancament de l increment 2
 
 **Dependències:**
 
@@ -1065,3 +1065,11 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 
 - Tots els criteris de 5.14 satisfets; aprovació explícita abans de modificar l’estat i l’historial de SPECIFICATIONS.md; cap verificació pendent declarada superada.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
+
+**Resultats de la validació (2026-12-18):**
+
+- Resultat global: satisfactòria; l'equip ha confirmat manualment les comprovacions pendents i ha autoritzat explícitament el tancament de l'increment 2.
+- Comprovacions automatitzades: `python3 -m pytest -q` → 276 passed, 0 failed (inclou regressió de l'increment 1 i proves noves de l'increment 2); `git diff --check` sense incidències abans del tancament documental.
+- Execució al Dev Container: `python3 -m flask --app src.app run --host=0.0.0.0 --port=5000` arrenca correctament; comprovació HTTP local amb `curl` retorna 200 a `/`, `/resum` i `/objectius`.
+- Comprovacions manuals/documentals confirmades per l'equip: VT-10 complet (filtres, gràfics, pressupostos, objectius, aportacions, cancel·lacions i exportació), GS-48, GS-49 i GS-98, repetició de GS-48/GS-49 a les pantalles noves, traçabilitat US–RF–GS–tasques i coherència dels diagrames Mermaid amb la implementació.
+- Verificacions tècniques VT-08 a VT-12: satisfactòries segons les proves automatitzades executades i les comprovacions manuals/documentals confirmades per l'equip. No s'han incorporat funcionalitats fora d'especificació.

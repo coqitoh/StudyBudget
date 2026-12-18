@@ -67,8 +67,8 @@ Les funcionalitats del segon increment no s'han d'implementar fins que els seus 
 
 - Versió 1.0: especificació inicial de la gestió econòmica bàsica corresponent a l'increment 1.
 - Versió 1.1: tancament i validació de l'increment 1; documentació dels resultats de les verificacions tècniques VT-01 a VT-07.
-
 - Versió 2.0: especificació del segon increment; es conserva la validació del primer increment.
+- Versió 2.1: tancament i validació de l'increment 2; documentació dels resultats reals de la validació final (VT-08 a VT-12) amb autorització explícita de l'equip.
 
 ## 2. User Stories (Històries d'Usuari)
 
@@ -2120,3 +2120,32 @@ Executar l’aplicació i pytest al Dev Container; revisar correspondència US�
 - Models Mermaid coherents amb la implementació i tasques atòmiques completades amb commits independents.
 - Aplicació executable al Dev Container i aprovació de l'equip.
 - Resultats reals documentats a l'especificació i tancament registrat a l'historial de versions. No es declara cap verificació nova superada abans d'executar-la.
+
+### 5.15. Resultats de la validació de l'increment 2
+
+Data de la validació: 2026-12-18.
+
+Resultat global: satisfactòria. L'equip ha confirmat manualment les comprovacions pendents i ha autoritzat explícitament el tancament de l'increment 2.
+
+**Comprovacions automatitzades**
+
+- `python3 -m pytest -q`: 276 proves superades, 0 fallides.
+- La suite cobreix regressió de l'increment 1 i escenaris/controls automatitzables de l'increment 2 (filtres, resum mensual, gràfic, pressupost, objectius, aportacions, progrés, exportació CSV, persistència, migració, integritat, seguretat i accessibilitat estructural).
+- `git diff --check`: sense incidències abans del tancament documental.
+- Execució al Dev Container: `python3 -m flask --app src.app run --host=0.0.0.0 --port=5000` arrenca correctament; comprovació local amb `curl` retorna HTTP 200 a `/`, `/resum` i `/objectius`.
+
+**Comprovacions manuals/documentals confirmades per l'equip**
+
+- VT-10 complet: filtres, gràfics, pressupostos, objectius, aportacions, cancel·lacions i exportació verificats manualment.
+- GS-48 i GS-49 verificats manualment i repetits a les pantalles noves.
+- GS-98 verificat manualment (navegació per teclat, focus visible i comportament a 360/768/1440 px a les pantalles noves).
+- Traçabilitat US–RF–GS–tasques revisada i coherent.
+- Models Mermaid revisats i coherents amb la implementació final.
+
+**Verificacions tècniques**
+
+- VT-08 regressió: satisfactòria (suite completa en verd, incloent proves de referència de l'increment 1).
+- VT-09 migració: satisfactòria (prova d'inicialització idempotent sobre BD antiga amb conservació de dades).
+- VT-10 interfície: satisfactòria segons comprovació manual confirmada per l'equip.
+- VT-11 qualitat tècnica: satisfactòria (separació de responsabilitats, consultes parametritzades, enters en cèntims, CSV estàndard, sense dependències noves, Mermaid coherent).
+- VT-12 execució i traçabilitat: satisfactòria (execució i pytest al Dev Container; traçabilitat/historial revisats; tancament autoritzat per l'equip).
