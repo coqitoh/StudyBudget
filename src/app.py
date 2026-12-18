@@ -16,6 +16,7 @@ from src.moviments import (
 from src.objectius import (
     actualitzar_objectiu,
     crear_objectiu,
+    eliminar_objectiu,
     llistar_objectius,
     obtenir_objectiu_per_id,
 )
@@ -319,6 +320,25 @@ def create_app(test_config: dict | None = None) -> Flask:
                 objectiu_id=objectiu_id,
                 missatge="Objectiu modificat correctament.",
             ),
+            code=303,
+        )
+
+    @app.get("/objectius/<int:objectiu_id>/eliminar")
+    def confirmar_eliminacio_objectiu(objectiu_id: int):
+        objectiu = obtenir_objectiu_per_id(objectiu_id, obtenir_connexio())
+        if objectiu is None:
+            abort(404)
+        return render_template("eliminar_objectiu.html", objectiu=objectiu)
+
+    @app.post("/objectius/<int:objectiu_id>/eliminar")
+    def eliminar_objectiu_ruta(objectiu_id: int):
+        connexio = obtenir_connexio()
+        objectiu = obtenir_objectiu_per_id(objectiu_id, connexio)
+        if objectiu is None:
+            abort(404)
+        eliminar_objectiu(objectiu_id, connexio)
+        return redirect(
+            url_for("llista_objectius", missatge="Objectiu eliminat correctament."),
             code=303,
         )
 

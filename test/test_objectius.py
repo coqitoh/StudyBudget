@@ -332,3 +332,86 @@ def test_gs85_cancelacio_edicio_no_modifica_dades(tmp_path: Path):
             (objectiu_id,),
         ).fetchone()
     assert tuple(objectiu) == ("Viatge", 30000)
+
+
+def test_gs79_gs92_eliminacio_objectiu_elimina_aportacions(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    id1 = _crear_objectiu(app, "Viatge", "300.00")
+    id2 = _crear_objectiu(app, "Fons", "100.00")
+    _crear_aportacio(app, id1, "50.00", "2026-12-10")
+    _crear_aportacio(app, id2, "20.00", "2026-12-11")
+
+    resposta = client.post(f"/objectius/{id1}/eliminar")
+
+    assert resposta.status_code == 303
+    assert resposta.headers["Location"].endswith(
+        "/objectius?missatge=Objectiu+eliminat+correctament."
+    )
+    desti = client.get(resposta.headers["Location"])
+    cos = desti.data.decode("utf-8")
+    assert "Objectiu eliminat correctament." in cos
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        ids = [fila["id"] for fila in connexio.execute("SELECT id FROM ObjectiuEstalvi ORDER BY id").fetchall()]
+        aportacions = [dict(fila) for fila in connexio.execute("SELECT objectiu_id, import_centims FROM Aportacio ORDER BY id").fetchall()]
+    assert ids == [id2]
+    assert aportacions == [{"objectiu_id": id2, "import_centims": 2000}]
+
+
+def test_gs79_confirmacio_mostra_avís_i_cancelacio_no_modifica(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+    _crear_aportacio(app, objectiu_id, "50.00", "2026-12-10")
+
+    confirmacio = client.get(f"/objectius/{objectiu_id}/eliminar")
+    cos = confirmacio.data.decode("utf-8")
+
+    assert confirmacio.status_code == 200
+    assert "Aquesta acció també eliminarà les aportacions associades." in cos
+    assert f'href="/objectius/{objectiu_id}">Cancel·lar</a>' in cos
+
+    detall = client.get(f"/objectius/{objectiu_id}")
+    assert detall.status_code == 200
+
+    with app.app_context():
+        connexio = obtenir_connexio()
+        assert _estat(connexio)[0]["aportacions"] == 1
+        assert obtenir_connexio().execute("SELECT COUNT(*) AS t FROM ObjectiuEstalvi").fetchone()["t"] == 1
+
+
+def test_gs84_eliminar_objectiu_inexistent_404_sense_canvis(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+
+    with app.app_context():
+        abans = _estat(obtenir_connexio())
+
+    assert client.get("/objectius/999/eliminar").status_code == 404
+    assert client.post("/objectius/999/eliminar").status_code == 404
+
+    with app.app_context():
+        assert _estat(obtenir_connexio()) == abans
+        assert obtenir_connexio().execute("SELECT id FROM ObjectiuEstalvi").fetchone()["id"] == objectiu_id
+
+
+def test_rnf20_get_confirmacio_eliminar_no_modifica_dades(tmp_path: Path):
+    app = _app(tmp_path)
+    client = app.test_client()
+    objectiu_id = _crear_objectiu(app, "Viatge", "300.00")
+    _crear_aportacio(app, objectiu_id, "50.00", "2026-12-10")
+
+    with app.app_context():
+        abans = _estat(obtenir_connexio())
+        aportacions_abans = [dict(f) for f in obtenir_connexio().execute("SELECT * FROM Aportacio ORDER BY id").fetchall()]
+
+    resposta = client.get(f"/objectius/{objectiu_id}/eliminar")
+    assert resposta.status_code == 200
+
+    with app.app_context():
+        assert _estat(obtenir_connexio()) == abans
+        aportacions_despres = [dict(f) for f in obtenir_connexio().execute("SELECT * FROM Aportacio ORDER BY id").fetchall()]
+    assert aportacions_despres == aportacions_abans

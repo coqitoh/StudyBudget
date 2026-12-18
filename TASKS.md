@@ -890,7 +890,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Edició correcta amb 303, errors 400, recursos inexistents 404 i aportacions intactes.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.13 — Eliminacio d objectius
+### [x] T2.13 — Eliminacio d objectius
 
 **Dependències:**
 

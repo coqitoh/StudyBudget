@@ -12,6 +12,7 @@
     <h2 id="titol-detall-objectiu">{{ objectiu["nom"] }}</h2>
     <div class="formulari-accions">
       <a class="boto-secundari" href="{{ url_for('formulari_editar_objectiu', objectiu_id=objectiu['id']) }}">Editar</a>
+      <a class="boto-secundari" href="{{ url_for('confirmar_eliminacio_objectiu', objectiu_id=objectiu['id']) }}">Eliminar</a>
       <a class="boto-secundari" href="{{ url_for('llista_objectius') }}">Tornar als objectius</a>
     </div>
   </div>

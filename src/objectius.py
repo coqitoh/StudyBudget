@@ -104,3 +104,12 @@ def actualitzar_objectiu(
             (objectiu_valid["nom"], objectiu_valid["import_objectiu_centims"], objectiu_id),
         )
     return True
+
+
+def eliminar_objectiu(objectiu_id: int, connexio: sqlite3.Connection | None = None) -> bool:
+    connexio_local = connexio or obtenir_connexio()
+    if obtenir_objectiu_per_id(objectiu_id, connexio_local) is None:
+        return False
+    with connexio_local:
+        connexio_local.execute("DELETE FROM ObjectiuEstalvi WHERE id = ?", (objectiu_id,))
+    return True

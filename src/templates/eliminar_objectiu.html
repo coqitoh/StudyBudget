@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titol %}Eliminar objectiu d'estalvi — StudyBudget{% endblock %}
+
+{% block contingut %}
+<section class="targeta" aria-labelledby="titol-eliminar-objectiu">
+  <div class="capcalera-seccio">
+    <h2 id="titol-eliminar-objectiu">Eliminar objectiu d'estalvi</h2>
+  </div>
+
+  <p>Vols eliminar l'objectiu <strong>{{ objectiu["nom"] }}</strong>?</p>
+  <p>Aquesta acció també eliminarà les aportacions associades.</p>
+
+  <form class="formulari-accions" method="post" action="{{ url_for('eliminar_objectiu_ruta', objectiu_id=objectiu['id']) }}">
+    <button class="boto boto-perill" type="submit">Confirmar eliminació</button>
+    <a class="boto-secundari" href="{{ url_for('detall_objectiu', objectiu_id=objectiu['id']) }}">Cancel·lar</a>
+  </form>
+</section>
+{% endblock %}
