@@ -13,6 +13,7 @@ from src.moviments import (
     llistar_moviments,
     obtenir_moviment_per_id,
 )
+from src.pressupostos import desar_pressupost, obtenir_pressupost
 from src.resum import (
     calcular_despeses_per_categoria,
     calcular_resum,
@@ -131,6 +132,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 saldo=formatar_import_centims(resum["saldo_centims"]),
                 despeses_per_categoria=despeses,
                 formatar_import_centims=formatar_import_centims,
+                missatge_confirmacio=request.args.get("missatge"),
             ),
             status,
         )
@@ -146,6 +148,72 @@ def create_app(test_config: dict | None = None) -> Flask:
         except ErrorValidacio as exc:
             return _render_resum_mensual(connexio, mes_enviat, exc.errors, 400)
         return _render_resum_mensual(connexio, mes)
+
+    def _render_formulari_pressupost(
+        mes: str,
+        valors: dict[str, str],
+        errors: dict[str, str] | None = None,
+        status: int = 200,
+    ):
+        connexio = obtenir_connexio()
+        pressupost = obtenir_pressupost(mes, connexio) if mes else None
+        limit_formatejat = (
+            formatar_import_centims(pressupost["limit_centims"]) if pressupost else ""
+        )
+        return (
+            render_template(
+                "pressupost.html",
+                mes=mes,
+                valors=valors,
+                errors=errors or {},
+                limit_formatejat=limit_formatejat,
+            ),
+            status,
+        )
+
+    @app.get("/pressupost")
+    def formulari_pressupost():
+        connexio = obtenir_connexio()
+        mes_enviat = request.args.get("mes", "").strip()
+        if not mes_enviat:
+            mes = date.today().strftime("%Y-%m")
+        else:
+            try:
+                mes = validar_mes_filtre(mes_enviat)
+            except ErrorValidacio as exc:
+                return _render_formulari_pressupost(
+                    mes_enviat, {"mes": mes_enviat, "limit": ""}, exc.errors, 400
+                )
+        pressupost = obtenir_pressupost(mes, connexio)
+        limit = ""
+        if pressupost is not None:
+            limit = (
+                formatar_import_centims(pressupost["limit_centims"])
+                .replace(" €", "")
+                .replace(",", ".")
+            )
+        return _render_formulari_pressupost(mes, {"mes": mes, "limit": limit}, {})
+
+    @app.post("/pressupost")
+    def desar_pressupost_ruta():
+        connexio = obtenir_connexio()
+        valors = {
+            "mes": request.form.get("mes", "").strip(),
+            "limit": request.form.get("limit", "").strip(),
+        }
+        try:
+            desar_pressupost(valors, connexio)
+        except ErrorValidacio as exc:
+            mes = valors["mes"] or date.today().strftime("%Y-%m")
+            return _render_formulari_pressupost(mes, valors, exc.errors, 400)
+        return redirect(
+            url_for(
+                "resum_mensual",
+                mes=valors["mes"],
+                missatge="Pressupost desat correctament.",
+            ),
+            code=303,
+        )
 
     def _obtenir_categories_per_tipus(connexio):
         files = connexio.execute(

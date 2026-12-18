@@ -3,9 +3,14 @@
 {% block titol %}Resum mensual — StudyBudget{% endblock %}
 
 {% block contingut %}
+{% if missatge_confirmacio %}
+<p class="confirmacio" role="status">{{ missatge_confirmacio }}</p>
+{% endif %}
+
 <section class="targeta" aria-labelledby="titol-resum-mensual">
   <div class="capcalera-seccio">
     <h2 id="titol-resum-mensual">Resum mensual</h2>
+    <a class="boto-secundari" href="{{ url_for('formulari_pressupost', mes=mes) }}">Configurar pressupost</a>
   </div>
 
   <form class="formulari formulari-resum" method="get" action="{{ url_for('resum_mensual') }}">

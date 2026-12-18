@@ -802,7 +802,7 @@ Prerequisit: increment 1 completat i validat per l'equip. Les referències parci
 - Un pressupost per mes, imports exactes i cap canvi davant dades invàlides.
 - Totes les proves pytest finalitzen correctament i es respecten AGENTS.md i SPECIFICATIONS.md.
 
-### [ ] T2.09 — Formulari de pressupost
+### [x] T2.09 — Formulari de pressupost
 
 **Dependències:**
 

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block titol %}Pressupost — StudyBudget{% endblock %}
+
+{% block contingut %}
+<section class="targeta" aria-labelledby="titol-pressupost">
+  <h2 id="titol-pressupost">Configurar pressupost</h2>
+
+  <form class="formulari" method="post" action="{{ url_for('desar_pressupost_ruta') }}" novalidate>
+    <div class="camp">
+      <label for="mes">Mes</label>
+      <input id="mes" name="mes" type="text" inputmode="numeric" placeholder="YYYY-MM" required {% if errors.get("mes") %}aria-describedby="error-mes" aria-invalid="true"{% endif %} value="{{ valors.get('mes', '') }}">
+      {% if errors.get("mes") %}<p id="error-mes" class="error-camp" role="alert">{{ errors["mes"] }}</p>{% endif %}
+    </div>
+
+    <div class="camp">
+      <label for="limit">Límit (€)</label>
+      <input id="limit" name="limit" type="text" inputmode="decimal" required {% if errors.get("limit") %}aria-describedby="error-limit" aria-invalid="true"{% endif %} value="{{ valors.get('limit', '') }}">
+      {% if errors.get("limit") %}<p id="error-limit" class="error-camp" role="alert">{{ errors["limit"] }}</p>{% endif %}
+    </div>
+
+    <div class="formulari-accions">
+      <button class="boto" type="submit">Desar</button>
+      <a class="boto-secundari" href="{{ url_for('resum_mensual', mes=valors.get('mes', '')) }}">Cancel·lar</a>
+    </div>
+  </form>
+
+  {% if limit_formatejat %}
+  <p class="mes-consultat">Límit desat: {{ limit_formatejat }}</p>
+  {% endif %}
+</section>
+{% endblock %}
